@@ -1,0 +1,3386 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b0b0e'/%3E%3Cpath d='M16 4l10 4v8c0 6.5-4.3 10.7-10 12.5C10.3 26.7 6 22.5 6 16V8l10-4z' fill='none' stroke='%23a82934' stroke-width='2.2'/%3E%3Cpath d='M16 9v13M11 14h10' stroke='%23cfa968' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E" />
+<title>FER-06 · Escudo Vivo V5 Unificado</title>
+<style>
+  :root {
+    --bg-canvas: #0b0b0e;
+    --bg-panel: #131318;
+    --bg-card: #1a1a21;
+    --bg-input: #101015;
+    --border-hair: #282832;
+    --border-strong: #3d3d4a;
+    --ink: #e8e2d7;
+    --ink-muted: #9f998f;
+    --ink-dim: #6c675e;
+    --crimson: #a82934;
+    --crimson-soft: rgba(168, 41, 52, 0.22);
+    --crimson-ink: #f3b5ba;
+    --sodium: #cfa968;
+    --sodium-soft: rgba(207, 169, 104, 0.16);
+    --sodium-ink: #f2dfb7;
+    --slate: #7e9cb8;
+    --slate-soft: rgba(126, 156, 184, 0.16);
+    --slate-ink: #c6dced;
+    --moss: #789e82;
+    --moss-soft: rgba(120, 158, 130, 0.16);
+    --moss-ink: #c0dfc7;
+    --font-ui: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    --r-sm: 4px;
+    --r-md: 7px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%; background: var(--bg-canvas); color: var(--ink);
+    font-family: var(--font-ui); font-size: 13px; line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+  /* Textura sutil de câmara escura analógica (anti-SaaS / zero glow) */
+  body::before {
+    content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0; opacity: 0.032;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 140 140' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  * { scrollbar-width: thin; scrollbar-color: #2d2d37 #101015; }
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: #101015; }
+  ::-webkit-scrollbar-thumb { background: #2d2d37; border-radius: 3px; }
+
+  .app-shell { position: relative; z-index: 1; display: flex; flex-direction: column; height: 100vh; min-width: 0; }
+
+  /* ===== TOPBAR ARROJADA & TÁTIL ===== */
+  .topbar {
+    background: var(--bg-panel); border-bottom: 1px solid var(--border-hair);
+    padding: 8px 12px; display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; flex-wrap: wrap; flex-shrink: 0;
+  }
+  .brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .brand-crest {
+    width: 10px; height: 20px; border-radius: 2px;
+    background: linear-gradient(180deg, var(--crimson) 0%, #63161d 100%);
+    border: 1px solid #c9414d; flex-shrink: 0;
+  }
+  .brand-title { font-size: 13.5px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; white-space: nowrap; }
+  .brand-tag {
+    font-family: var(--font-mono); font-size: 10px; padding: 1px 6px; border-radius: 3px;
+    background: var(--bg-card); border: 1px solid var(--border-strong); color: var(--sodium); white-space: nowrap;
+  }
+
+  .tab-rail {
+    display: flex; align-items: center; gap: 4px; flex-wrap: wrap;
+    background: var(--bg-input); border: 1px solid var(--border-strong);
+    border-radius: var(--r-md); padding: 3px; min-width: 0;
+  }
+  .tab-btn {
+    border: 1px solid transparent; background: transparent; color: var(--ink-muted);
+    font-family: var(--font-ui); font-size: 12px; font-weight: 700;
+    padding: 6px 11px; border-radius: 5px; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+    transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+  }
+  .tab-btn:hover { color: var(--ink); background: rgba(255,255,255,0.03); }
+  .tab-btn.active { background: var(--crimson); border-color: #c2424d; color: #faf6ef; }
+  .tab-kbd { font-family: var(--font-mono); font-size: 10px; opacity: 0.72; }
+  .match-pill {
+    font-family: var(--font-mono); font-size: 10px; padding: 0 5px; border-radius: 10px;
+    background: var(--sodium-soft); color: var(--sodium-ink); border: 1px solid rgba(207,169,104,0.45);
+  }
+
+  .top-right { display: flex; align-items: center; gap: 6px; flex: 1 1 220px; justify-content: flex-end; min-width: 0; }
+  .search-box {
+    display: flex; align-items: center; gap: 6px; flex: 1 1 180px; max-width: 280px; min-width: 0;
+    background: var(--bg-input); border: 1px solid var(--border-strong); border-radius: var(--r-sm); padding: 0 8px;
+  }
+  .search-box:focus-within { border-color: var(--sodium); }
+  .search-box input {
+    width: 100%; min-width: 0; border: none; background: transparent; color: var(--ink);
+    font-family: var(--font-ui); font-size: 12px; padding: 6px 0; outline: none;
+  }
+  .search-clear {
+    border: none; background: transparent; color: var(--ink-dim); cursor: pointer; font-size: 13px; padding: 0 2px; display: none;
+  }
+  .search-clear.visible { display: inline-block; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    padding: 6px 10px; border-radius: var(--r-sm);
+    border: 1px solid var(--border-strong); background: var(--bg-card); color: var(--ink);
+    font-family: var(--font-ui); font-size: 11.5px; font-weight: 700; cursor: pointer; white-space: nowrap;
+  }
+  .btn:hover { background: #23232c; border-color: #535364; }
+  .btn-primary { background: var(--crimson); border-color: #c2424d; color: #faf6ef; }
+  .btn-primary:hover { background: #ba323e; }
+  .btn-amber { background: rgba(207,169,104,0.16); border-color: var(--sodium); color: var(--sodium-ink); }
+  .btn-amber:hover { background: rgba(207,169,104,0.25); }
+  .btn-sm { padding: 4px 8px; font-size: 11px; }
+  .btn-ghost { background: transparent; border-color: var(--border-hair); color: var(--ink-muted); }
+  .btn-ghost:hover { color: var(--ink); border-color: var(--border-strong); }
+  .btn.active-tool { background: var(--sodium-soft); border-color: var(--sodium); color: var(--sodium-ink); }
+
+  /* ===== FOCUS MODE (JANELA ESTREITA ~440px AO LADO DO ALCHEMY) ===== */
+  body.focus-mode .brand,
+  body.focus-mode .alchemy-note,
+  body.focus-mode .footer-bar { display: none !important; }
+  body.focus-mode .topbar { padding: 6px 8px; }
+  body.focus-mode .tab-btn { padding: 5px 8px; font-size: 11px; }
+  body.focus-mode .tab-kbd { display: none; }
+  body.focus-mode .main-scroll { padding: 10px 8px 18px; }
+  body.focus-mode .rules-grid { grid-template-columns: 1fr !important; }
+  body.focus-mode .bp-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  body.focus-mode .split-layout { grid-template-columns: 1fr !important; }
+  body.focus-mode .disc-grid { grid-template-columns: 1fr !important; }
+
+  /* ===== CONTEÚDO ===== */
+  .main-scroll {
+    flex: 1 1 0; overflow-y: auto; overflow-x: hidden;
+    padding: 14px 16px 22px; min-width: 0;
+  }
+  .container { max-width: 1180px; margin: 0 auto; min-width: 0; }
+  .tab-view { display: none; }
+  .tab-view.active { display: block; }
+
+  .alchemy-note {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    padding: 7px 11px; margin-bottom: 12px; border-radius: var(--r-sm);
+    background: #121217; border: 1px solid var(--border-hair); border-left: 3px solid var(--slate);
+    font-size: 11.5px; color: var(--ink-muted);
+  }
+  .alchemy-note strong { color: var(--ink); }
+
+  /* ===== SELETOR POTÊNCIA DO SANGUE (HERÓI TÁTIL) ===== */
+  .hero-bp {
+    background: var(--bg-panel); border: 1px solid var(--border-strong); border-top: 3px solid var(--crimson);
+    border-radius: var(--r-md); padding: 12px 14px; margin-bottom: 12px;
+  }
+  .hero-top {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 10px;
+  }
+  .hero-title { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: var(--crimson-ink); }
+  .bp-selector { display: flex; gap: 5px; flex-wrap: wrap; }
+  .bp-dot {
+    min-width: 36px; height: 32px; padding: 0 10px; border-radius: var(--r-sm);
+    border: 1px solid var(--border-strong); background: var(--bg-input); color: var(--ink-muted);
+    font-family: var(--font-mono); font-size: 13px; font-weight: 800; cursor: pointer;
+  }
+  .bp-dot:hover { color: var(--ink); border-color: #674147; }
+  .bp-dot.active { background: var(--crimson); border-color: #d44d59; color: #fff7f7; }
+
+  .bp-tiles { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 7px; }
+  .bp-tile {
+    background: var(--bg-card); border: 1px solid var(--border-hair); border-radius: var(--r-sm);
+    padding: 8px 9px; min-width: 0;
+  }
+  .bp-k { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-dim); margin-bottom: 2px; }
+  .bp-v { font-size: 13px; font-weight: 800; color: var(--ink); word-break: break-word; }
+  .bp-tile.warn .bp-v { color: var(--sodium-ink); }
+
+  /* ===== CARTÕES DE REGRAS (DESIGN TDA: CHUNKING + CORES SEMÂNTICAS) ===== */
+  .rules-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
+  .rule-card {
+    background: var(--bg-panel); border: 1px solid var(--border-hair); border-radius: var(--r-md);
+    padding: 12px 13px; display: flex; flex-direction: column; gap: 8px; min-width: 0;
+    border-left: 4px solid var(--slate);
+  }
+  .rule-card.acc-crimson { border-left-color: var(--crimson); }
+  .rule-card.acc-sodium { border-left-color: var(--sodium); }
+  .rule-card.acc-slate { border-left-color: var(--slate); }
+  .rule-card.acc-moss { border-left-color: var(--moss); }
+  .rule-card.hidden-search { display: none; }
+
+  .rc-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .rc-title { font-size: 13.5px; font-weight: 800; color: #f4efe6; display: flex; align-items: center; gap: 6px; }
+  .rc-page { font-family: var(--font-mono); font-size: 10.5px; color: var(--sodium); background: var(--bg-input); padding: 2px 6px; border-radius: 3px; border: 1px solid var(--border-hair); }
+
+  .stat-strip { display: flex; flex-wrap: wrap; gap: 5px; }
+  .stat-chip {
+    display: inline-flex; align-items: center; gap: 5px; padding: 4px 8px; border-radius: var(--r-sm);
+    background: var(--bg-card); border: 1px solid var(--border-hair); font-size: 11.5px;
+  }
+  .stat-num { font-family: var(--font-mono); font-weight: 800; font-size: 12px; color: var(--sodium-ink); }
+  .acc-crimson .stat-num { color: var(--crimson-ink); }
+  .acc-slate .stat-num { color: var(--slate-ink); }
+  .acc-moss .stat-num { color: var(--moss-ink); }
+
+  .rc-list { display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: #d5cfc3; }
+  .rc-row {
+    background: var(--bg-input); border: 1px solid var(--border-hair); border-radius: var(--r-sm);
+    padding: 6px 9px; display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  }
+  .rc-row strong { color: #f3ede3; }
+  .rc-tag { font-family: var(--font-mono); font-size: 10.5px; color: var(--ink-muted); flex-shrink: 0; }
+
+  /* ===== LAYOUT DIVIDIDO: CAÇADA & NPC ===== */
+  .split-layout { display: grid; grid-template-columns: 350px minmax(0, 1fr); gap: 12px; align-items: start; }
+  .ctrl-panel {
+    background: var(--bg-panel); border: 1px solid var(--border-hair); border-radius: var(--r-md);
+    padding: 12px; display: flex; flex-direction: column; gap: 10px; min-width: 0;
+  }
+  .sec-lbl { font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-muted); }
+
+  .pred-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+  .choice-btn {
+    padding: 7px 8px; border-radius: var(--r-sm); border: 1px solid var(--border-hair);
+    background: var(--bg-input); color: var(--ink); font-family: var(--font-ui);
+    text-align: left; cursor: pointer; min-width: 0; display: flex; flex-direction: column; gap: 1px;
+  }
+  .choice-btn:hover { border-color: var(--border-strong); background: #181820; }
+  .choice-btn.active { border-color: var(--crimson); background: var(--crimson-soft); }
+  .choice-btn.active-amber { border-color: var(--sodium); background: var(--sodium-soft); }
+  .ch-main { font-size: 11.5px; font-weight: 700; display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+  .ch-sub { font-size: 10px; color: var(--ink-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pj-mini { font-family: var(--font-mono); font-size: 9.5px; padding: 0 4px; border-radius: 2px; background: var(--sodium-soft); color: var(--sodium-ink); }
+
+  .mod-row { display: flex; flex-wrap: wrap; gap: 5px; }
+  .mod-chip {
+    padding: 4px 8px; border-radius: 3px; border: 1px solid var(--border-hair);
+    background: var(--bg-input); color: var(--ink-muted); font-size: 11px; font-weight: 600; cursor: pointer;
+  }
+  .mod-chip.active { background: var(--crimson-soft); border-color: var(--crimson); color: var(--crimson-ink); }
+
+  .dif-banner {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    background: var(--bg-card); border: 1px solid var(--border-strong); border-radius: var(--r-sm);
+    padding: 8px 10px;
+  }
+  .dif-big {
+    font-family: var(--font-mono); font-size: 22px; font-weight: 900; color: var(--sodium-ink); line-height: 1;
+  }
+
+  .result-stage {
+    background: var(--bg-panel); border: 1px solid var(--border-strong); border-top: 3px solid var(--sodium);
+    border-radius: var(--r-md); padding: 15px 16px; display: flex; flex-direction: column; gap: 11px; min-width: 0;
+  }
+  .res-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .res-title { font-size: 17px; font-weight: 800; color: #f6f1e8; }
+  .res-sub { font-size: 12px; color: var(--ink-muted); }
+
+  .badge-strip { display: flex; flex-wrap: wrap; gap: 5px; }
+  .badge {
+    font-family: var(--font-mono); font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
+    padding: 2px 7px; border-radius: 3px; background: var(--bg-input); border: 1px solid var(--border-strong); color: var(--ink-muted);
+  }
+  .b-crimson { background: var(--crimson-soft); border-color: var(--crimson); color: var(--crimson-ink); }
+  .b-amber { background: var(--sodium-soft); border-color: var(--sodium); color: var(--sodium-ink); }
+  .b-slate { background: var(--slate-soft); border-color: var(--slate); color: var(--slate-ink); }
+  .b-moss { background: var(--moss-soft); border-color: var(--moss); color: var(--moss-ink); }
+
+  .info-blk {
+    background: var(--bg-input); border: 1px solid var(--border-hair); border-radius: var(--r-sm);
+    padding: 9px 11px; min-width: 0;
+  }
+  .info-blk.l-amber { border-left: 3px solid var(--sodium); }
+  .info-blk.l-crimson { border-left: 3px solid var(--crimson); }
+  .info-blk.l-slate { border-left: 3px solid var(--slate); }
+  .info-blk.l-moss { border-left: 3px solid var(--moss); }
+  .info-k { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.07em; color: var(--ink-muted); margin-bottom: 3px; }
+  .info-v { font-size: 12.5px; color: #eae4da; }
+
+  .two-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .edit-inp {
+    width: 100%; min-width: 0; border: 1px solid var(--border-hair); background: var(--bg-card); color: var(--ink);
+    border-radius: var(--r-sm); padding: 5px 8px; font-family: var(--font-ui); font-size: 12.5px; outline: none;
+  }
+  .edit-inp:focus { border-color: var(--sodium); }
+
+  .saved-list { display: flex; flex-direction: column; gap: 5px; margin-top: 6px; max-height: 220px; overflow-y: auto; }
+  .saved-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    padding: 5px 8px; border-radius: var(--r-sm); background: var(--bg-input); border: 1px solid var(--border-hair);
+    min-width: 0;
+  }
+  .saved-go {
+    border: none; background: transparent; color: var(--ink); font-family: var(--font-ui); font-size: 11.5px; font-weight: 600;
+    cursor: pointer; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1 1 0; min-width: 0;
+  }
+  .saved-go:hover { color: var(--sodium); }
+
+  /* ===== DISCIPLINAS ===== */
+  .filter-stack { display: flex; flex-direction: column; gap: 7px; margin-bottom: 11px; background: var(--bg-panel); border: 1px solid var(--border-hair); border-radius: var(--r-md); padding: 9px 11px; }
+  .filter-line { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .filter-sub { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; border-top: 1px solid var(--border-hair); padding-top: 7px; }
+  .disc-overview-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; margin-bottom: 12px; }
+  .disc-ov-card {
+    background: var(--bg-panel); border: 1px solid var(--border-hair); border-left: 3px solid var(--slate);
+    border-radius: var(--r-md); padding: 9px 11px; cursor: pointer; text-align: left; color: var(--ink);
+    display: flex; flex-direction: column; gap: 5px; transition: border-color .12s, background .12s;
+  }
+  .disc-ov-card:hover { border-color: var(--sodium); background: #17171f; }
+  .disc-ov-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; font-weight: 800; font-size: 13px; color: #f5efe6; }
+  .disc-ov-top .rc-page { white-space: nowrap; flex-shrink: 0; }
+  .disc-ov-desc { font-size: 11.5px; color: var(--ink-muted); line-height: 1.4; }
+  .disc-banner {
+    background: var(--bg-card); border: 1px solid var(--border-strong); border-left: 3px solid var(--crimson);
+    border-radius: var(--r-md); padding: 10px 13px; margin-bottom: 11px; display: flex; flex-direction: column; gap: 6px;
+  }
+  .disc-banner-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .disc-en { font-weight: 500; font-size: 11px; color: var(--ink-dim); margin-left: 4px; }
+  body.focus-mode .disc-overview-grid { grid-template-columns: 1fr !important; }
+  .owner-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 11px; }
+  .disc-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .disc-card {
+    background: var(--bg-panel); border: 1px solid var(--border-hair); border-top: 2px solid var(--slate);
+    border-radius: var(--r-md); padding: 11px 12px; display: flex; flex-direction: column; gap: 7px; min-width: 0;
+  }
+  .disc-card.hidden-search { display: none; }
+  .disc-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; }
+  .disc-name { font-size: 13.5px; font-weight: 800; color: #f5efe6; }
+  .disc-meta { display: flex; flex-wrap: wrap; gap: 5px; font-size: 11px; color: var(--ink-muted); }
+  .disc-sys { font-size: 12px; color: #d7d0c4; background: var(--bg-input); border: 1px solid var(--border-hair); border-radius: var(--r-sm); padding: 7px 9px; }
+
+  .footer-bar {
+    background: var(--bg-panel); border-top: 1px solid var(--border-hair);
+    padding: 5px 12px; font-size: 11px; color: var(--ink-dim);
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; flex-shrink: 0;
+  }
+  .kbd { font-family: var(--font-mono); font-size: 10px; padding: 1px 5px; border-radius: 3px; background: var(--bg-card); border: 1px solid var(--border-strong); color: #dbd5c8; }
+
+  .toast {
+    position: fixed; bottom: 16px; right: 16px; z-index: 90;
+    background: #1c1c24; border: 1px solid var(--sodium); color: #f5efe3;
+    padding: 7px 12px; border-radius: var(--r-sm); font-size: 12px; font-weight: 700;
+    opacity: 0; transform: translateY(8px); pointer-events: none; transition: all 0.15s ease;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  @media (max-width: 900px) {
+    .rules-grid, .split-layout, .disc-grid, .two-cols, .disc-overview-grid { grid-template-columns: 1fr; }
+    .bp-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  @media (max-width: 520px) {
+    .bp-tiles, .pred-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+</style>
+  <link rel="stylesheet" href="nocturne-theme.css" />
+</head>
+<body>
+<div class="app-shell">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-crest"></span>
+      <span class="brand-title">Escudo Vivo V5</span>
+      <span class="brand-tag">FER-06</span>
+    </div>
+
+    <nav class="tab-rail" role="tablist" aria-label="Abas do Escudo V5">
+      <button type="button" class="tab-btn active" data-tab="regras"><span class="tab-kbd">[1]</span> ⚡ Regras <span class="match-pill" id="cntRegras" style="display:none;">0</span></button>
+      <button type="button" class="tab-btn" data-tab="cacada"><span class="tab-kbd">[2]</span> 🩸 Caçada</button>
+      <button type="button" class="tab-btn" data-tab="npc"><span class="tab-kbd">[3]</span> 👤 NPC</button>
+      <button type="button" class="tab-btn" data-tab="disciplinas"><span class="tab-kbd">[4]</span> ✨ Disciplinas V5 <span class="match-pill" id="cntDisc" style="display:none;">0</span></button>
+    </nav>
+
+    <div class="top-right">
+      <div class="search-box">
+        <span style="color:var(--ink-dim);font-size:12px;">🔍</span>
+        <input id="inpGlobalSearch" placeholder="Buscar regra ou poder (/)..." />
+        <button type="button" class="search-clear" id="btnClearSearch" aria-label="Limpar busca">×</button>
+      </div>
+      <button type="button" class="btn btn-sm" id="btnFocus" title="Atalho: F">🎯 Foco</button>
+    </div>
+  </header>
+
+  <main class="main-scroll">
+    <div class="container">
+      <div class="alchemy-note">
+        <span><strong>Mesa Alchemy VTT + Discord:</strong> use o rolador nativo do Alchemy para Dados de Fome e Testes de Sangue — este escudo entrega apenas tabelas oficiais e geradores instantâneos.</span>
+        <span id="searchBanner" style="display:none;color:var(--sodium-ink);font-weight:700;"></span>
+      </div>
+
+      <!-- ==================== ABA 1: REGRAS & TABELAS ==================== -->
+      <section class="tab-view active" id="view-regras">
+        <div class="hero-bp">
+          <div class="hero-top">
+            <div>
+              <div class="hero-title">🩸 Potência do Sangue — Seletor Tátil (Corebook p. 216)</div>
+            </div>
+            <div class="bp-selector" id="bpSelector" role="group" aria-label="Nível de Potência do Sangue">
+              <button type="button" class="bp-dot" data-bp="0">0</button>
+              <button type="button" class="bp-dot active" data-bp="1">1</button>
+              <button type="button" class="bp-dot" data-bp="2">2</button>
+              <button type="button" class="bp-dot" data-bp="3">3</button>
+              <button type="button" class="bp-dot" data-bp="4">4</button>
+              <button type="button" class="bp-dot" data-bp="5">5</button>
+            </div>
+          </div>
+          <div class="bp-tiles" id="bpTiles"></div>
+        </div>
+
+        <div class="rules-grid" id="rulesGrid">
+          <!-- CARD 1: DIFICULDADES & TESTES -->
+          <article class="rule-card acc-slate" data-search="dificuldade rotineiro moderado critico levar metade vencer custo forca de vontade rastreador vitalidade">
+            <div class="rc-head">
+              <div class="rc-title">🎯 Dificuldades, Críticos & Vontade</div>
+              <span class="rc-page">pp. 119–122</span>
+            </div>
+            <div class="stat-strip">
+              <span class="stat-chip"><span class="stat-num">1</span> Rotineiro</span>
+              <span class="stat-chip"><span class="stat-num">2</span> Direto</span>
+              <span class="stat-chip"><span class="stat-num">3</span> Moderado</span>
+              <span class="stat-chip"><span class="stat-num">4</span> Desafiador</span>
+              <span class="stat-chip"><span class="stat-num">5</span> Difícil</span>
+              <span class="stat-chip"><span class="stat-num">6+</span> Muito Difícil</span>
+            </div>
+            <div class="rc-list">
+              <div class="rc-row"><span><strong>Crítico (par de 10):</strong> vale <strong style="color:var(--slate-ink)">+2 sucessos extras</strong> (total 4).</span><span class="rc-tag">p. 120</span></div>
+              <div class="rc-row"><span><strong>Levar Metade (Take Half):</strong> ⌊parada ÷ 2⌋ sucessos sem rolar em rotina.</span><span class="rc-tag">p. 121</span></div>
+              <div class="rc-row"><span><strong>Vencer a um Custo:</strong> falha com ≥1 sucesso → vence piorando a cena.</span><span class="rc-tag">p. 121</span></div>
+              <div class="rc-row"><span><strong>Gastar 1 FdV (Superficial não ÷2):</strong> rerrola até 3 dados normais (nunca Dados de Fome).</span><span class="rc-tag">p. 122</span></div>
+              <div class="rc-row"><span><strong>Rastreadores:</strong> Vit = Vig+3 · FdV = Aut+Det · testes usam quadros livres (mín. 1d).</span><span class="rc-tag">p. 119</span></div>
+            </div>
+          </article>
+
+          <!-- CARD 2: FOME, CRÍTICO BAGUNÇADO & FALHA BESTIAL -->
+          <article class="rule-card acc-crimson" data-search="fome teste de sangue rouse check critico baguncado falha bestial besta 0 5">
+            <div class="rc-head">
+              <div class="rc-title">🩸 Fome, Teste de Sangue & A Besta</div>
+              <span class="rc-page">pp. 205–211</span>
+            </div>
+            <div class="stat-strip">
+              <span class="stat-chip"><span class="stat-num">6–10</span> Mantém Fome</span>
+              <span class="stat-chip"><span class="stat-num">1–5</span> +1 Fome</span>
+              <span class="stat-chip"><span class="stat-num">0–5</span> Escala</span>
+            </div>
+            <div class="rc-list">
+              <div class="rc-row"><span><strong>Dados de Fome:</strong> substituem dados normais (nunca somam; se parada &lt; Fome, todos são de Fome).</span><span class="rc-tag">p. 205</span></div>
+              <div class="rc-row"><span><strong>Crítico Bagunçado:</strong> crítico com ≥1 dez em Dado de Fome → sucesso brutal / risco à Máscara.</span><span class="rc-tag">p. 207</span></div>
+              <div class="rc-row"><span><strong>Falha Bestial:</strong> falha com ≥1 um em Dado de Fome → dispara <strong>Compulsão</strong> ou perda direta.</span><span class="rc-tag">p. 207</span></div>
+              <div class="rc-row"><span><strong>Teste de Sangue em Fome 5:</strong> falhar dispara Frenesi de Fome Dif. 4 (mas o poder ainda ativa).</span><span class="rc-tag">p. 211</span></div>
+            </div>
+          </article>
+
+          <!-- CARD 3: CONFLITO FÍSICO & DANO -->
+          <article class="rule-card acc-crimson" data-search="combate conflito fisico tres turnos dano superficial agravado debilitado armas estaca fogo sol decapitação">
+            <div class="rc-head">
+              <div class="rc-title">⚔️ Conflito Físico, Armas & Perigos</div>
+              <span class="rc-page">pp. 126, 221, 295, 304</span>
+            </div>
+            <div class="stat-strip">
+              <span class="stat-chip"><span class="stat-num">3 Turnos</span> e Fim</span>
+              <span class="stat-chip"><span class="stat-num">÷2</span> Superficial (↑)</span>
+              <span class="stat-chip"><span class="stat-num">-2d</span> Debilitado</span>
+            </div>
+            <div class="rc-list">
+              <div class="rc-row"><span><strong>Armas (bônus na margem):</strong> Improvisada/Estaca <strong>+0</strong> · Leve <strong>+1</strong> · Taco/Pesado <strong>+2</strong> · Pistola pesada/Rifle <strong>+3</strong> · SMG/Escopeta <strong>+4</strong>.</span><span class="rc-tag">p. 304</span></div>
+              <div class="rc-row"><span><strong>Estacar Coração:</strong> golpe mirado no coração + <strong>5+ de dano</strong> → paralisia imediata.</span><span class="rc-tag">pp. 221, 302</span></div>
+              <div class="rc-row"><span><strong>Fogo & Sol (Agravado):</strong> fogo 1–3+ /turno; sol direto = <strong>Severidade da Perdição</strong> /turno (coberto = turno sim/não).</span><span class="rc-tag">p. 221</span></div>
+              <div class="rc-row"><span><strong>Transbordamento:</strong> Superficial além do limite vira Agravado · Agravado cheio = <strong>Torpor</strong>.</span><span class="rc-tag">pp. 126, 223</span></div>
+            </div>
+          </article>
+
+          <!-- CARD 4: FRENESI & COMPULSÕES -->
+          <article class="rule-card acc-sodium" data-search="frenesi rotschreck terror furia compulsao d10 rebeliao delirio arrogancia dominio dano paranoia">
+            <div class="rc-head">
+              <div class="rc-title">🔥 Frenesi & Compulsões (1d10)</div>
+              <span class="rc-page">pp. 208–211, 219–220</span>
+            </div>
+            <div class="stat-strip">
+              <span class="stat-chip"><span class="stat-num">FdV + ⌊Hum/3⌋</span> Resistir</span>
+              <span class="stat-chip"><span class="stat-num">-2d</span> Compulsão</span>
+            </div>
+            <div class="rc-list">
+              <div class="rc-row"><span><strong>Fome (4+):</strong> ferida/cheiro <strong>Dif. 2</strong> · gosto de sangue <strong>Dif. 3</strong> · falha Sangue em Fome 5 <strong>Dif. 4</strong>.</span><span class="rc-tag">p. 220</span></div>
+              <div class="rc-row"><span><strong>Terror (Rötschreck):</strong> fogueira/queimado <strong>Dif. 2</strong> · incêndio/sol filtrado <strong>Dif. 3</strong> · sol direto <strong>Dif. 4</strong>.</span><span class="rc-tag">p. 220</span></div>
+              <div class="rc-row"><span><strong>Compulsão 1d10:</strong> 1–3 Fome · 4–5 Dominância · 6–7 Dano · 8–9 Paranoia · 0 Clã.</span><span class="rc-tag">p. 208</span></div>
+              <div class="rc-row"><span><strong>Clãs da Mesa:</strong> Brujah <em>Rebelião</em> (p. 210) · Malkaviano <em>Delírio</em> (p. 210) · Ventrue <em>Arrogância</em> (p. 211).</span><span class="rc-tag">pp. 210–211</span></div>
+            </div>
+          </article>
+
+          <!-- CARD 5: CONFLITO SOCIAL -->
+          <article class="rule-card acc-slate" data-search="conflito social persuasao intimidacao etiqueta politica audiencia forca de vontade">
+            <div class="rc-head">
+              <div class="rc-title">🗣️ Conflito Social</div>
+              <span class="rc-page">pp. 304–305</span>
+            </div>
+            <div class="stat-strip">
+              <span class="stat-chip"><span class="stat-num">FdV</span> Dano alvo</span>
+              <span class="stat-chip"><span class="stat-num">3 Turnos</span> ou 1 Rolagem</span>
+            </div>
+            <div class="rc-list">
+              <div class="rc-row"><span><strong>Antes de rolar:</strong> deixe explícitas as apostas do vencedor e de quem ceder.</span><span class="rc-tag">p. 304</span></div>
+              <div class="rc-row"><span><strong>Audiência interessada:</strong> some modificador de dano extra se quem assiste importa para o alvo.</span><span class="rc-tag">p. 305</span></div>
+              <div class="rc-row"><span><strong>Paradas variadas:</strong> For+Intimidação (ameaça física) · Int+Persuasão (provas) · Man+Etiqueta (corte).</span><span class="rc-tag">p. 305</span></div>
+            </div>
+          </article>
+
+          <!-- CARD 6: ALIMENTAÇÃO, MÁCULAS & REMORSO -->
+          <article class="rule-card acc-moss" data-search="alimentacao saciar fome gole drenar matar bolsa animal macula remorso humanidade pedra de toque">
+            <div class="rc-head">
+              <div class="rc-title">🍷 Alimentação, Máculas & Remorso</div>
+              <span class="rc-page">pp. 212, 239</span>
+            </div>
+            <div class="stat-strip">
+              <span class="stat-chip"><span class="stat-num">1–2</span> Seguro</span>
+              <span class="stat-chip"><span class="stat-num">0</span> Só Drenando</span>
+              <span class="stat-chip"><span class="stat-num">Livres</span> Dados Remorso</span>
+            </div>
+            <div class="rc-list">
+              <div class="rc-row"><span><strong>Mortal:</strong> Gole <strong>-1 Fome</strong> (3 turnos) · Máx. seguro <strong>-2 Fome</strong> (1 cena) · Letal <strong>-1 a -4</strong> (1t/Fome).</span><span class="rc-tag">p. 212</span></div>
+              <div class="rc-row"><span><strong>Bolsa / Animal:</strong> Bolsa <strong>-1</strong> · Animal médio <strong>-1</strong> · grande <strong>-2</strong> (sem Discrasia; 0 em Pot. 3+).</span><span class="rc-tag">p. 212</span></div>
+              <div class="rc-row"><span><strong>Drenar até matar:</strong> -5 Fome (5 turnos) — única via para atingir <strong>Fome 0</strong>.</span><span class="rc-tag">p. 212</span></div>
+              <div class="rc-row"><span><strong>Teste de Remorso:</strong> role quadros livres de Humanidade; sucesso limpa Máculas, falha <strong>-1 Humanidade</strong>.</span><span class="rc-tag">p. 239</span></div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- ==================== ABA 2: CAÇADA & RESSONÂNCIA ==================== -->
+      <section class="tab-view" id="view-cacada">
+        <div class="split-layout">
+          <div class="ctrl-panel">
+            <div class="sec-lbl">1. Tipo de Predador (pp. 175–178, 308)</div>
+            <div class="pred-grid" id="predGrid"></div>
+
+            <div class="sec-lbl" style="margin-top:4px;">2. Zona de Caça Base (p. 308)</div>
+            <div class="mod-row" id="groundRow">
+              <button type="button" class="mod-chip active" data-ground="2">Dif. 2 · Boate / Centro</button>
+              <button type="button" class="mod-chip" data-ground="3">Dif. 3 · Residencial</button>
+              <button type="button" class="mod-chip" data-ground="4">Dif. 4 · Industrial / Vigiado</button>
+              <button type="button" class="mod-chip" data-ground="5">Dif. 5 · Zona Blindada</button>
+            </div>
+
+            <div class="sec-lbl" style="margin-top:4px;">3. Modificadores de Cena</div>
+            <div class="mod-row" id="huntMods">
+              <button type="button" class="mod-chip" data-hmod="1">+1 Polícia intensa</button>
+              <button type="button" class="mod-chip" data-hmod="2">+2 Segurança pesada</button>
+              <button type="button" class="mod-chip" data-hmod="-2">-2 Festa / Réveillon</button>
+            </div>
+
+            <div class="dif-banner">
+              <div>
+                <div style="font-size:10px;font-weight:800;text-transform:uppercase;color:var(--ink-muted);">Dificuldade da Caçada (mín. 1)</div>
+                <div id="huntPoolLbl" style="font-size:11.5px;color:var(--ink);">Força + Briga (ou Rac + Manha)</div>
+              </div>
+              <div class="dif-big" id="huntDifNum">2</div>
+            </div>
+
+            <button type="button" class="btn btn-primary" id="btnGenPrey" style="width:100%;padding:9px 12px;font-size:13px;">⚡ Gerar Presa & Complicação</button>
+          </div>
+
+          <div class="result-stage" id="preyResult"></div>
+        </div>
+      </section>
+
+      <!-- ==================== ABA 3: NPC IMPROVISADO ==================== -->
+      <section class="tab-view" id="view-npc">
+        <div class="split-layout">
+          <div class="ctrl-panel">
+            <div class="sec-lbl">1. Arquétipo (Padrão Enxuto PLT-01)</div>
+            <div class="pred-grid" id="archGrid"></div>
+
+            <button type="button" class="btn btn-primary" id="btnGenNpc" style="width:100%;padding:9px 12px;font-size:13px;">⚡ Gerar NPC Enxuto</button>
+
+            <div style="border-top:1px solid var(--border-hair);padding-top:9px;">
+              <div style="display:flex;align-items:center;justify-content:space-between;">
+                <span class="sec-lbl">📌 Salvos na Sessão (<span id="savedNpcCnt">0</span>)</span>
+                <button type="button" class="btn btn-sm btn-ghost" id="btnClearNpcs">Limpar</button>
+              </div>
+              <div class="saved-list" id="savedNpcList"></div>
+            </div>
+          </div>
+
+          <div class="result-stage" id="npcResult"></div>
+        </div>
+      </section>
+
+      <!-- ==================== ABA 4: TODAS AS DISCIPLINAS V5 ==================== -->
+      <section class="tab-view" id="view-disciplinas">
+        <div class="filter-stack">
+          <div class="filter-line">
+            <div class="mod-row" id="discChips"></div>
+          </div>
+          <div class="filter-sub">
+            <div class="mod-row" id="lvlChips">
+              <button type="button" class="mod-chip active" data-lvl="0">Todos Níveis</button>
+              <button type="button" class="mod-chip" data-lvl="1">Nv. 1</button>
+              <button type="button" class="mod-chip" data-lvl="2">Nv. 2</button>
+              <button type="button" class="mod-chip" data-lvl="3">Nv. 3</button>
+              <button type="button" class="mod-chip" data-lvl="4">Nv. 4</button>
+              <button type="button" class="mod-chip" data-lvl="5">Nv. 5</button>
+            </div>
+            <div class="mod-row" id="ownerChips" style="margin-left:auto;">
+              <button type="button" class="mod-chip active" data-owner="all">Todos Donos</button>
+              <button type="button" class="mod-chip" data-owner="mesa">🎯 Só da Mesa (20)</button>
+              <button type="button" class="mod-chip" data-owner="Nate">Nate</button>
+              <button type="button" class="mod-chip" data-owner="Kacey">Kacey</button>
+              <button type="button" class="mod-chip" data-owner="Sasha">Sasha</button>
+              <button type="button" class="mod-chip" data-owner="Duke">Duke / Isabella</button>
+              <button type="button" class="mod-chip" data-owner="Sabá">Sabá</button>
+            </div>
+            <span style="font-family:var(--font-mono);font-size:11px;color:var(--ink-muted);" id="discShownLbl">125 poderes exibidos</span>
+          </div>
+        </div>
+        <div id="discOverviewMount"></div>
+        <div class="disc-grid" id="discGrid"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer-bar">
+    <span><span class="kbd">1</span>–<span class="kbd">4</span> Abas · <span class="kbd">/</span> Busca instantânea · <span class="kbd">Espaço</span> Gerar (Caçada/NPC) · <span class="kbd">F</span> Modo Foco</span>
+    <span>Corebook V5 oficial · Zero dados d10 duplicados (Alchemy VTT)</span>
+  </footer>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  const STORAGE_KEY = 'fer06_escudo_v5';
+
+  /* ===== TABELA POTÊNCIA DO SANGUE (COREBOOK P. 216) ===== */
+  const BLOOD_POTENCY = [
+    { surto: '—', cura: '1 Sup./Sangue', disc: '—', reroll: '—', sev: '0', pen: 'Sem efeito' },
+    { surto: '+1 dado', cura: '1 Sup./Sangue', disc: '—', reroll: 'Nível 1', sev: '1', pen: 'Sem efeito' },
+    { surto: '+1 dado', cura: '2 Sup./Sangue', disc: '+1 dado', reroll: 'Nível 1', sev: '1', pen: 'Animal e bolsa saciam metade' },
+    { surto: '+2 dados', cura: '2 Sup./Sangue', disc: '+1 dado', reroll: 'Nível ≤2', sev: '2', pen: 'Animal e bolsa saciam 0 Fome' },
+    { surto: '+2 dados', cura: '3 Sup./Sangue', disc: '+2 dados', reroll: 'Nível ≤2', sev: '2', pen: 'Animal/bolsa = 0; -1 Fome por humano' },
+    { surto: '+3 dados', cura: '3 Sup./Sangue', disc: '+2 dados', reroll: 'Nível ≤3', sev: '3', pen: 'Animal/bolsa = 0; -1/hum.; matar p/ <2' }
+  ];
+
+  /* ===== PREDADORES & PRESAS (PP. 226-228, 306-309) ===== */
+  const PREDATORS = [
+    { id: 'alleycat', name: 'Alleycat', pj: 'Nate', pool: 'Força + Briga (ou Raciocínio + Manha em criminosos)' },
+    { id: 'sandman', name: 'Sandman', pj: 'Kacey', pool: 'Destreza + Furtividade' },
+    { id: 'siren', name: 'Siren', pj: 'Sasha', pool: 'Carisma + Subterfúgio' },
+    { id: 'bagger', name: 'Bagger', pj: '', pool: 'Inteligência + Manha' },
+    { id: 'cleaver', name: 'Cleaver', pj: '', pool: 'Manipulação + Subterfúgio' },
+    { id: 'consensualist', name: 'Consensualist', pj: '', pool: 'Manipulação + Persuasão' },
+    { id: 'farmer', name: 'Farmer', pj: '', pool: 'Autocontrole + Empatia c/ Animais' },
+    { id: 'scenequeen', name: 'Scene Queen', pj: '', pool: 'Manipulação + Persuasão' }
+  ];
+
+  const PREY_POOL = [
+    {
+      title: 'Entregador Noturno Exausto em Moto',
+      humano: 'Turno duplo na véspera de feriado; leva remédio para a filha pequena no baú e confere o celular trêmulo a cada esquina.',
+      res: 'Colérica', temp: 'Intensa (estresse/trânsito)', disc: 'Potência / Rapidez',
+      adrenaline: 'pure', adrenalineMsg: 'Sasha (Ventrue): Adrenalina pura (susto/velocidade), livre de álcool.',
+      slake: '1–2 Fome sem risco (3 turnos a 1 cena)',
+      messy: 'Derruba a moto na calçada; câmera de portaria pega o rosto e a placa do PJ.',
+      bestial: 'O rapaz reage com gás de pimenta ou grita na rua movimentada (+1 Polícia ou +1 Fome sem saciar).'
+    },
+    {
+      title: 'Convidada Embriagada no Terraço da Festa',
+      humano: 'Discutiu aos berros com o ex-noivo há cinco minutos; segura taça de espumante barata e quer desaparecer dali.',
+      res: 'Sanguínea', temp: 'Fugaz (impulso)', disc: 'Presença / Celeridade',
+      adrenaline: 'contaminated', adrenalineMsg: 'Sasha (Ventrue): SANGUE COM ÁLCOOL! Viola Convicção straightedge; só adrenalina limpa se assustar antes.',
+      slake: '2 Fome discretamente atrás da porta corta-fogo',
+      messy: 'Marca profunda no pescoço que não fecha com lambida — ela posta foto confusa no story.',
+      bestial: 'Grupo de amigos sobe procurando por ela exatamente quando as presas descem.'
+    },
+    {
+      title: 'Vigia Terceirizado em Guarita Fria',
+      humano: 'Ex-porteiro de 54 anos tomando café ralo para aguentar o plantão da meia-noite; ouve rádio AM baixo.',
+      res: 'Fleumática', temp: 'Intensa (apatia crônica)', disc: 'Auspícios / Dominação',
+      adrenaline: 'low', adrenalineMsg: 'Sasha (Ventrue): Sem adrenalina ativa! Precisa provocar medo/choque antes ou rejeitar o gosto (FdV).',
+      slake: '1 Fome rápido (mantém consciente com memória nublada)',
+      messy: 'Ele aciona o botão silencioso de pânico sob a mesa sem que você perceba.',
+      bestial: 'O vigia cai desacordado batendo a cabeça na quina — exige Teste de Sangue ou medicina imediata.'
+    },
+    {
+      title: 'Enfermeira de Plantão Fumando na Escada',
+      humano: 'Acabou de perder um paciente jovem na emergência; mãos ainda tremem segurando o isqueiro apagado.',
+      res: 'Melancólica', temp: 'Aguda (Discrasia possível)', disc: 'Fortitude / Ofuscação',
+      adrenaline: 'low', adrenalineMsg: 'Sasha (Ventrue): Predomina tristeza sem adrenalina nem álcool; bom para Kacey (Ofuscação) ou Sasha com Fortitude.',
+      slake: '2 Fome (conhece clínica/ferimentos — nota pulso ausente se tocar em você!)',
+      messy: 'Ela identifica frieza corporal e marca dupla estranha na pele e comenta no turno do IML.',
+      bestial: 'Fuga de terror: cheiro de antisséptico + isqueiro perto do rosto, ou saída trancada por dentro.'
+    },
+    {
+      title: 'Vândalo Pixando Beco / Fuga de Segurança',
+      humano: 'Coração batendo a 160 bpm após pular um muro com mochila cheia de latas de spray; pronto para brigar ou correr.',
+      res: 'Colérica', temp: 'Intensa (adrenalina pura)', disc: 'Potência / Celeridade',
+      adrenaline: 'pure', adrenalineMsg: 'Sasha (Ventrue): ALVO IDEAL — adrenalina limpa, zero álcool/drogas detectáveis.',
+      slake: '2 Fome após imobilizar (risco de hematoma visível)',
+      messy: 'Você quebra o pulso dele no processo; grito ecoa no beco e acorda moradores.',
+      bestial: 'Lata de spray estoura e acerta seus olhos ou roupa, deixando marca óbvia para perseguição.'
+    },
+    {
+      title: 'DJ Subterrâneo de Clube Fechado',
+      humano: 'Suado, pupila dilatada por estimulantes, rodeado de cabos e caixas de som; busca validação nos olhares.',
+      res: 'Sanguínea', temp: 'Intensa (euforia)', disc: 'Presença / Rapidez',
+      adrenaline: 'contaminated', adrenalineMsg: 'Sasha (Ventrue): SANGUE COM ESTIMULANTES — gatilho direto contra Convicção straightedge!',
+      slake: '1–2 Fome na cabine traseira (dá sensação eufórica ao beber)',
+      messy: 'Microfone aberto capta gemido ou queda de equipamento na pista.',
+      bestial: 'Química no sangue causa náusea/tontura ou atrai olhares de dois seguranças na porta VIP.'
+    },
+    {
+      title: 'Motorista de Aplicativo Dormindo no Banco',
+      humano: 'Estacionou atrás de um posto fechado com aquecedor ligado; deve três meses do carro e sonha agitado.',
+      res: 'Melancólica', temp: 'Fugaz (exaustão)', disc: 'Fortitude / Ofuscação',
+      adrenaline: 'low', adrenalineMsg: 'Sasha (Ventrue): Sangue frio de adrenalina; ideal para Sandman (Kacey) sem violência.',
+      slake: '1–2 Fome silencioso sem acordar (Sandman)',
+      messy: 'Câmera interna (dashcam) grava você entrando e saindo do banco traseiro.',
+      bestial: 'Motorista acorda no meio da mordida e pisa no acelerador com você metade para fora.'
+    },
+    {
+      title: 'Streamer Amador / Investigador de Lendas Urbanas',
+      humano: 'Gravando áudio no celular sozinho na frente de prédio abandonado atrás de "história de vampiro de fórum".',
+      res: 'Fleumática', temp: 'Intensa (curiosidade fria)', disc: 'Auspícios / Dominação',
+      adrenaline: 'pure', adrenalineMsg: 'Sasha (Ventrue): Frio, mas se assustado gera adrenalina limpa — e risco altíssimo para a Máscara/SI.',
+      slake: '1 Fome se apagar o celular a tempo',
+      messy: 'A live já estava transmitindo para 14 espectadores quando você apareceu no enquadramento.',
+      bestial: 'O aparelho cai ainda gravando e transmite som/placa para o servidor; semente direta de alerta SI.'
+    }
+  ];
+
+  /* ===== GERADOR NPC ENXUTO (PLT-01) ===== */
+  const NPC_ARCH = {
+    mortal: {
+      label: 'Mortal Comum', dif: 2, vit: '4 / 3 Sup.', fdv: '4',
+      padrao: '4 dados (cotidiano)', exc: '6 dados (ofício próprio) · 5 dados (Prontidão)',
+      disc: 'Nenhuma — telefone celular, chaves, observador potencial da Máscara',
+      names: ['Carla Mendes', 'Diego Tavares', 'Helena Ortiz', 'Rafael Cunha', 'Sônia Nogueira'],
+      traits: ['Casaco puído e olheiras fundas', 'Cheira a café frio e chuva', 'Olhar desconfiado atrás dos óculos', 'Mão inquieta no chaveiro'],
+      wants: ['Ir para casa antes da meia-noite', 'Evitar confusão com polícia ou patrão', 'Conseguir dinheiro rápido sem perguntas'],
+      secrets: ['Viu um carro suspeito estacionar antes dos PJs', 'Tem dívida ou parente no bairro da vítima', 'Gravou 8 segundos sem querer no celular'],
+      res: ['Fleumática (rotina)', 'Melancólica (medo)', 'Sanguínea (euforia)']
+    },
+    policia: {
+      label: 'Polícia / Segurança', dif: 3, vit: '6', fdv: '5',
+      padrao: '4 dados', exc: '6 dados (Armas de Fogo / Briga) · 6 dados (Prontidão / Intimidação)',
+      disc: 'Colete leve (Arm. 2), pistola (+3), lanterna tática, rádio conectado à central',
+      names: ['Sgt. Marcos Lira', 'Oficial Renata Paz', 'Vigilante Rocha', 'Inspetor Valente'],
+      traits: ['Rádio chiando no ombro em canal aberto', 'Postura tensa de fim de turno', 'Botas sujas de sal e neve/lama'],
+      wants: ['Encerrar ocorrência sem abrir boletim longo', 'Garantir que ninguém armado entre no prédio'],
+      secrets: ['Recebeu gorjeta para ignorar uma porta específica', 'Já atendeu ocorrência parecida meses atrás'],
+      res: ['Colérica (alerta)', 'Fleumática (tédio)']
+    },
+    carnical: {
+      label: 'Carniçal / "Bella"', dif: 3, vit: '5', fdv: '5',
+      padrao: '4 dados', exc: '6 dados (Manha / Subterfúgio) · 5 dados (Briga ou Armas)',
+      disc: 'Potência 1 ou Presença 1 (Vitae) + acesso a dados digitais/chaves do senhor',
+      names: ['Lucas "Sombra"', 'Bianca Vera', 'Mateus Prado', 'Camila Rangel'],
+      traits: ['Olheiras febris e ansiedade por aprovação', 'Usa jaqueta cara demais para a renda', 'Responde mensagens em segundos'],
+      wants: ['Provar utilidade ao mestre vampiro', 'Esconder vestígios de sangue da própria rotina'],
+      secrets: ['Tem medo de perder a próxima dose de Vitae', 'Guardou cópia de áudio comprometedor como seguro'],
+      res: ['Sanguínea (dependência)', 'Melancólica (culpa)']
+    },
+    camarilla: {
+      label: 'Membro Camarilla', dif: 4, vit: '6', fdv: '6',
+      padrao: '5 dados', exc: '7 dados (Etiqueta / Política / Intimidação) · 6 dados (Disciplina)',
+      disc: 'Dominação 2, Auspícios 2 ou Presença 2 — Potência do Sangue 1–2; zero rastro digital',
+      names: ['Celina Valois (Ventrue)', 'Artur Prado (Toreador)', 'Nadia Koury (Banu Haqim)', 'Henrique Becker (Tremere)'],
+      traits: ['Luvas impecáveis e sotaque cortante', 'Olhar avalia se você vale um Boon', 'Nunca toca no próprio celular'],
+      wants: ['Cobrar um favor menor antes de ajudar', 'Conter o escândalo longe do Elísio'],
+      secrets: ['Está sob escrutínio do Xerife por falha antiga', 'Usa a coterie como bucha de canhão limpa'],
+      res: ['Sangue morto — só reage por comportamento']
+    },
+    anarch: {
+      label: 'Anarquista de Rua', dif: 3, vit: '6', fdv: '5',
+      padrao: '5 dados', exc: '7 dados (Manha / Briga / Furtividade) · 6 dados (Persuasão de rua)',
+      disc: 'Rapidez 1, Potência 1 ou Ofuscação 1 — moto/carro velho sem placa fixa, canivete (+1)',
+      names: ['"Ferrugem" (Brujah)', 'Mila Sato (Gangrel)', 'Bruno Dantas (Ministério)', 'Kira Neves (Toreador)'],
+      traits: ['Jaqueta remendada e cheiro de asfalto frio', 'Ri seco quando citam protocolos', 'Sempre mede rotas de fuga'],
+      wants: ['Manter a Camarilla fora do quarteirão', 'Lucrar ou limpar o nome de um aliado de rua'],
+      secrets: ['Acha que a SI é exagero feudal da Torre', 'Viu sinais de animais imóveis no telhado vizinho'],
+      res: ['Sangue morto — lealdade condicional de rua']
+    },
+    cacador: {
+      label: 'Caçador Farm Team', dif: 3, vit: '6', fdv: '5',
+      padrao: '4 dados', exc: '6 dados (Armas / Ladroagem) · 5 dados (Investigação caseira)',
+      disc: 'Kevlar caseiro (Arm. 3–4), pistola (+3), taco prata (+2), estaca (+0), folclore errado (UVC)',
+      names: ['Gregório Vance', 'Tânia Miller', 'Sandro Lopes', 'Caleb Torres'],
+      traits: ['Terço barato enrolado no punho', 'Olhos vermelhos de insônia e luto', 'Fala em jargão de fórum conspiratório'],
+      wants: ['Confirmar que o "monstro" não escapa vivo', 'Proteger o resto do grupo amador'],
+      secrets: ['Tem parente morto por ataque mal explicado', 'Caderno anota placas que podem cair na SAD/SI'],
+      res: ['Colérica (vingança)', 'Melancólica (luto)']
+    }
+  };
+
+  /* ===== CATÁLOGO COMPLETO DAS 11 DISCIPLINAS V5 + RITUAIS (PP. 244-287) ===== */
+  const DISCIPLINE_CATALOG = [
+  {
+    "id": "animalismo",
+    "name": "Animalismo",
+    "en": "Animalism",
+    "icon": "🐺",
+    "pages": "pp. 244–248",
+    "type": "Mental",
+    "masquerade": "Baixa–Média",
+    "resonance": "Animal",
+    "clans": "Gangrel, Nosferatu, Ravnos, Tzimisce",
+    "desc": "Comunhão e domínio sobre a Besta interior e animais vertebrados (enxames no Nv. 3). Herbívoros somam +1 à Dificuldade."
+  },
+  {
+    "id": "auspicios",
+    "name": "Auspícios",
+    "en": "Auspex",
+    "icon": "👁️",
+    "pages": "pp. 248–252",
+    "type": "Mental",
+    "masquerade": "Baixa",
+    "resonance": "Fleumática",
+    "clans": "Malkavian, Toreador, Tremere, Hecata, Salubri",
+    "desc": "Percepção sobrenatural, leitura de auras, psicometria, premonições e telepatia. Discreta aos olhos mortais."
+  },
+  {
+    "id": "rapidez",
+    "name": "Rapidez",
+    "en": "Celerity",
+    "icon": "⚡",
+    "pages": "pp. 252–254",
+    "type": "Física",
+    "masquerade": "Média–Alta",
+    "resonance": "Colérica",
+    "clans": "Brujah, Toreador, Banu Haqim",
+    "desc": "Velocidade e reflexos impossíveis em combate, esquiva e deslocamento vertical. Difícil de captar em vídeo se breve."
+  },
+  {
+    "id": "dominacao",
+    "name": "Dominação",
+    "en": "Dominate",
+    "icon": "🧠",
+    "pages": "pp. 254–257",
+    "type": "Mental",
+    "masquerade": "Baixa",
+    "resonance": "Fleumática",
+    "clans": "Ventrue, Malkavian, Lasombra, Tremere",
+    "desc": "Controle direto da mente, ordens hipnóticas e edição de memórias via contato visual e voz compreendida pelo alvo. Pode gerar Máculas."
+  },
+  {
+    "id": "fortitude",
+    "name": "Fortitude",
+    "en": "Fortitude",
+    "icon": "🛡️",
+    "pages": "pp. 257–260",
+    "type": "Física",
+    "masquerade": "Média",
+    "resonance": "Melancólica",
+    "clans": "Ventrue, Gangrel, Hecata, Salubri",
+    "desc": "Resistência sobrenatural da carne e da mente contra golpes, fogo, luz solar e intrusões psíquicas."
+  },
+  {
+    "id": "ofuscacao",
+    "name": "Ofuscação",
+    "en": "Obfuscate",
+    "icon": "🌫️",
+    "pages": "pp. 260–263",
+    "type": "Mental",
+    "masquerade": "Baixa",
+    "resonance": "Melancólica",
+    "clans": "Nosferatu, Malkavian, Ministério, Banu Haqim",
+    "desc": "Hipnose ambiental que faz observadores ignorarem a presença, ruídos ou identidade verdadeira do usuário (não engana câmeras sem Nv. 3)."
+  },
+  {
+    "id": "potencia",
+    "name": "Potência",
+    "en": "Potence",
+    "icon": "💪",
+    "pages": "pp. 263–266",
+    "type": "Física",
+    "masquerade": "Média",
+    "resonance": "Colérica",
+    "clans": "Brujah, Nosferatu, Lasombra",
+    "desc": "Força física descomunal para dilacerar corpos, saltar alturas absurdas e romper estruturas sólidas."
+  },
+  {
+    "id": "presenca",
+    "name": "Presença",
+    "en": "Presence",
+    "icon": "👑",
+    "pages": "pp. 266–269",
+    "type": "Mental",
+    "masquerade": "Baixa–Média",
+    "resonance": "Sanguínea",
+    "clans": "Toreador, Ventrue, Brujah, Ministério",
+    "desc": "Magnetismo emocional sobrenatural para inspirar fascínio, devoção ou terror visceral em alvos e multidões."
+  },
+  {
+    "id": "metamorfose",
+    "name": "Metamorfose",
+    "en": "Protean",
+    "icon": "🦇",
+    "pages": "pp. 269–271",
+    "type": "Física",
+    "masquerade": "Alta",
+    "resonance": "Animal",
+    "clans": "Gangrel, Ministério, Tzimisce",
+    "desc": "Alteração física vampiresca: garras, olhos predadores, fusão com a terra, formas animais e corpo de névoa."
+  },
+  {
+    "id": "feiticaria",
+    "name": "Feitiçaria de Sangue",
+    "en": "Blood Sorcery",
+    "icon": "🩸",
+    "pages": "pp. 271–274",
+    "type": "Feitiçaria",
+    "masquerade": "Baixa–Alta",
+    "resonance": "Sanguínea",
+    "clans": "Tremere, Banu Haqim",
+    "desc": "Manipulação oculta da própria Vitae para corroer matéria, analisar sangue, ferver veias ou criar venenos letais. Destrava Rituais."
+  },
+  {
+    "id": "rituais",
+    "name": "Rituais de Sangue",
+    "en": "Blood Sorcery Rituals",
+    "icon": "🕯️",
+    "pages": "pp. 275–282",
+    "type": "Ritual",
+    "masquerade": "Variável",
+    "resonance": "Variável",
+    "clans": "Tremere, Banu Haqim (exige Feitiçaria ≥ Nível)",
+    "desc": "Regra padrão: 1 Teste de Sangue + Int + Feitiçaria de Sangue (Dif. Nível + 1), levando 5 × Nível minutos + ingredientes simbólicos."
+  },
+  {
+    "id": "alquimia",
+    "name": "Alquimia Sangue-Fraco",
+    "en": "Thin-Blood Alchemy",
+    "icon": "⚗️",
+    "pages": "pp. 282–287",
+    "type": "Alquimia",
+    "masquerade": "Variável",
+    "resonance": "Obrigatória por fórmula",
+    "clans": "Sangues-Fracos (Athanor Corporis · Calcinatio · Fixatio)",
+    "desc": "Destila Vitae + sangue humano ressonante + catalisadores químicos via 3 métodos (no próprio corpo, em mortal vivo ou em laboratório/itens)."
+  }
+];
+
+  const POWERS = [
+  {
+    "discId": "animalismo",
+    "disc": "Animalismo",
+    "lvl": 1,
+    "name": "Elo Familiar",
+    "en": "Bond Famulus",
+    "owners": [
+      "Sabá"
+    ],
+    "cost": "Grátis (alimentação)",
+    "pool": "Car + Emp. c/ Animais (Dif. 2)",
+    "dur": "Contínuo",
+    "req": "",
+    "page": "p. 245",
+    "sys": "Vincula 1 animal (como corvo) como familiar; ele envelhece devagar e recebe Sussurros Ferozes e poderes seguintes sem custo extra de Teste de Sangue."
+  },
+  {
+    "discId": "animalismo",
+    "disc": "Animalismo",
+    "lvl": 1,
+    "name": "Sentir a Besta",
+    "en": "Sense the Beast",
+    "owners": [],
+    "cost": "Grátis",
+    "pool": "Det + Animalismo vs. Aut + Subt.",
+    "dur": "Passivo",
+    "req": "",
+    "page": "p. 245",
+    "sys": "Sente a Besta em mortais e Membros, medindo hostilidade atual e identificando se um alvo é sobrenatural ou está perto de Frenesi."
+  },
+  {
+    "discId": "animalismo",
+    "disc": "Animalismo",
+    "lvl": 2,
+    "name": "Sussurros Ferozes",
+    "en": "Feral Whispers",
+    "owners": [
+      "Sabá"
+    ],
+    "cost": "1 Teste de Sangue (Grátis no fam.)",
+    "pool": "Man/Car + Animalismo",
+    "dur": "1 Cena",
+    "req": "",
+    "page": "p. 245–246",
+    "sys": "Comunica com vertebrados e convoca uma espécie presente na área; persuadir serviços custa Man + Animalismo (Dif. 3+ · herbívoros +1 Dif.)."
+  },
+  {
+    "discId": "animalismo",
+    "disc": "Animalismo",
+    "lvl": 3,
+    "name": "Suculência Animal",
+    "en": "Animal Succulence",
+    "owners": [],
+    "cost": "Grátis",
+    "pool": "—",
+    "dur": "Passivo",
+    "req": "",
+    "page": "p. 246",
+    "sys": "Ao alimentar-se de animais, sacia +1 Fome adicional e trata sua Potência do Sangue como 2 níveis abaixo para penalidades de sangue animal."
+  },
+  {
+    "discId": "animalismo",
+    "disc": "Animalismo",
+    "lvl": 3,
+    "name": "Acalmar a Besta",
+    "en": "Quell the Beast",
+    "owners": [],
+    "cost": "1 Teste de Sangue",
+    "pool": "Car + Animalismo vs. Vig + Det",
+    "dur": "1 Cena / Turnos",
+    "req": "",
+    "page": "p. 246",
+    "sys": "Suprime a Besta do alvo: mortais ficam apáticos por 1 cena; Membros não somam dados de Fome nem obtêm Críticos Bagunçados por 1 + margem turnos (encerra Frenesi em crítico)."
+  },
+  {
+    "discId": "animalismo",
+    "disc": "Animalismo",
+    "lvl": 3,
+    "name": "Colmeia Morta-Viva",
+    "en": "Unliving Hive",
+    "owners": [],
+    "cost": "Sem custo extra",
+    "pool": "—",
+    "dur": "Passivo",
+    "req": "Amálgama: Ofuscação 2",
+    "page": "p. 246–247",
+    "sys": "Estende poderes de Animalismo para enxames de insetos (Vit 5, 8d para resistir), podendo aninhar o enxame no próprio corpo e usá-lo para espionar ou distrair (-2d no alvo)."
+  },
+  {
+    "discId": "animalismo",
+    "disc": "Animalismo",
+    "lvl": 4,
+    "name": "Subsumir o Espírito",
+    "en": "Subsume the Spirit",
+    "owners": [],
+    "cost": "1 Teste de Sangue (Grátis no fam.)",
+    "pool": "Man + Animalismo (Dif. 4)",
+    "dur": "1 Cena / Indef.",
+    "req": "",
+    "page": "p. 247",
+    "sys": "Transfere a mente para um animal enquanto o corpo jaz em torpor aparente; crítico dura indefinidamente. Morte do animal causa 1 Dano Agravado à FdV."
+  },
+  {
+    "discId": "animalismo",
+    "disc": "Animalismo",
+    "lvl": 5,
+    "name": "Domínio Animal",
+    "en": "Animal Dominion",
+    "owners": [],
+    "cost": "2 Testes de Sangue",
+    "pool": "Car + Animalismo",
+    "dur": "1 Cena / Tarefa",
+    "req": "",
+    "page": "p. 247",
+    "sys": "Comanda bandos ou matilhas já presentes no local em massa como extensões do próprio corpo (busca Dif. 3; ataque suicida Dif. 5)."
+  },
+  {
+    "discId": "animalismo",
+    "disc": "Animalismo",
+    "lvl": 5,
+    "name": "Extrair a Besta",
+    "en": "Drawing Out the Beast",
+    "owners": [],
+    "cost": "1 Teste de Sangue",
+    "pool": "Rac + Animalismo vs. Aut + Det",
+    "dur": "Duração do Frenesi",
+    "req": "",
+    "page": "p. 247–248",
+    "sys": "No instante do Frenesi de Fúria ou Terror, transfere o Frenesi para um mortal ou Membro próximo; falha faz o próprio usuário entrar em Frenesi."
+  },
+  {
+    "discId": "auspicios",
+    "disc": "Auspícios",
+    "lvl": 1,
+    "name": "Sentidos Aguçados",
+    "en": "Heightened Senses",
+    "owners": [
+      "Kacey",
+      "Duke"
+    ],
+    "cost": "Grátis (para desligar em estímulo extremo)",
+    "pool": "Rac + Det",
+    "dur": "Ativo",
+    "req": "",
+    "page": "p. 249",
+    "sys": "Soma Auspícios a qualquer parada de Percepção. Clarões ou estrondos extremos exigem Rac + Det (Dif. 3+) para não ficar atordoado."
+  },
+  {
+    "discId": "auspicios",
+    "disc": "Auspícios",
+    "lvl": 1,
+    "name": "Sentir o Invisível",
+    "en": "Sense the Unseen",
+    "owners": [],
+    "cost": "Grátis",
+    "pool": "Rac + Auspícios / Det + Ausp.",
+    "dur": "Passivo",
+    "req": "",
+    "page": "p. 249",
+    "sys": "Detecta presenças sobrenaturais ocultas (Ofuscação, fantasmas, feitiçaria): vence disputa contra Ofuscação ou Dif. 3–5 para ameaças sutis."
+  },
+  {
+    "discId": "auspicios",
+    "disc": "Auspícios",
+    "lvl": 2,
+    "name": "Premonição",
+    "en": "Premonition",
+    "owners": [
+      "Kacey"
+    ],
+    "cost": "Grátis (passivo) ou 1 Teste de Sangue",
+    "pool": "Det + Auspícios",
+    "dur": "Passivo / Instantâneo",
+    "req": "",
+    "page": "p. 249",
+    "sys": "Flashes súbitos de presságio alertam sobre emboscadas ou pistas cruciais; pode ser provocado ativamente com 1 Teste de Sangue."
+  },
+  {
+    "discId": "auspicios",
+    "disc": "Auspícios",
+    "lvl": 3,
+    "name": "Ler a Alma",
+    "en": "Scry the Soul",
+    "owners": [],
+    "cost": "1 Teste de Sangue",
+    "pool": "Int + Auspícios vs. Aut + Subt.",
+    "dur": "1 Turno",
+    "req": "",
+    "page": "p. 250",
+    "sys": "Lê a aura psíquica de 1 alvo ou varre uma multidão: cada ponto de margem responde 1 pergunta (estado emocional, natureza sobrenatural, Ressonância, diablerie recente)."
+  },
+  {
+    "discId": "auspicios",
+    "disc": "Auspícios",
+    "lvl": 3,
+    "name": "Compartilhar os Sentidos",
+    "en": "Share the Senses",
+    "owners": [],
+    "cost": "1 Teste de Sangue",
+    "pool": "Det + Auspícios",
+    "dur": "1 Cena",
+    "req": "",
+    "page": "p. 250",
+    "sys": "Conecta-se à visão e audição de um mortal ou vampiro à vista (ou à distância se houver Laço de Sangue) mantendo consciência do próprio corpo."
+  },
+  {
+    "discId": "auspicios",
+    "disc": "Auspícios",
+    "lvl": 4,
+    "name": "Toque do Espírito",
+    "en": "Spirit's Touch",
+    "owners": [],
+    "cost": "1 Teste de Sangue",
+    "pool": "Int + Auspícios",
+    "dur": "1 Turno",
+    "req": "",
+    "page": "p. 250–251",
+    "sys": "Psicometria ao tocar objeto ou local: sente o estado emocional e o evento do último contato marcante; cada margem revela um usuário anterior."
+  },
+  {
+    "discId": "auspicios",
+    "disc": "Auspícios",
+    "lvl": 5,
+    "name": "Clarividência",
+    "en": "Clairvoyance",
+    "owners": [],
+    "cost": "1 Teste de Sangue",
+    "pool": "Int + Auspícios",
+    "dur": "Alguns minutos",
+    "req": "",
+    "page": "p. 251",
+    "sys": "Varrida astral em área de até 1 quarteirão (Dif. 3–7 conforme sigilo); permite responder 1 pergunta por sucesso acima da Dificuldade sobre eventos ou segredos locais."
+  },
+  {
+    "discId": "auspicios",
+    "disc": "Auspícios",
+    "lvl": 5,
+    "name": "Possessão",
+    "en": "Possession",
+    "owners": [],
+    "cost": "2 Testes de Sangue",
+    "pool": "Det + Auspícios vs. Det + Int",
+    "dur": "Até encerrar",
+    "req": "Amálgama: Dominação 3",
+    "page": "p. 251–252",
+    "sys": "Toma o corpo de um mortal desavisado deixando o próprio em torpor aparente; fere ou força o hospedeiro exige novos testes para não ser expulso."
+  },
+  {
+    "discId": "auspicios",
+    "disc": "Auspícios",
+    "lvl": 5,
+    "name": "Telepatia",
+    "en": "Telepathy",
+    "owners": [],
+    "cost": "1 Teste de Sangue (+1 em outro Membro)",
+    "pool": "Det + Auspícios vs. Rac + Subt.",
+    "dur": "1 Minuto (ou 1 Cena)",
+    "req": "",
+    "page": "p. 252",
+    "sys": "Projeta pensamentos sem teste à vista ou lê pensamentos superficiais do alvo mediante disputa."
+  },
+  {
+    "discId": "rapidez",
+    "disc": "Rapidez",
+    "lvl": 1,
+    "name": "Graça Felina",
+    "en": "Cat's Grace",
+    "owners": [],
+    "cost": "Grátis",
+    "pool": "—",
+    "dur": "Passivo",
+    "req": "",
+    "page": "p. 252",
+    "sys": "Passa automaticamente em qualquer teste de Destreza ou Atletismo apenas para manter equilíbrio em beiradas, fios ou superfícies estreitas."
+  },
+  {
+    "discId": "rapidez",
+    "disc": "Rapidez",
+    "lvl": 1,
+    "name": "Reflexos Rápidos",
+    "en": "Rapid Reflexes",
+    "owners": [
+      "Nate",
+      "Duke"
+    ],
+    "cost": "Grátis",
+    "pool": "—",
+    "dur": "Passivo",
+    "req": "",
+    "page": "p. 253",
+    "sys": "Não sofre penalidade de defesa por falta de cobertura contra Armas de Fogo; realiza ações menores reativas sem penalidade de até 2 dados."
+  },
+  {
+    "discId": "rapidez",
+    "disc": "Rapidez",
+    "lvl": 2,
+    "name": "Celeridade",
+    "en": "Fleetness",
+    "owners": [
+      "Duke"
+    ],
+    "cost": "1 Teste de Sangue",
+    "pool": "—",
+    "dur": "1 Cena",
+    "req": "",
+    "page": "p. 253",
+    "sys": "Soma o nível de Rapidez a testes de Destreza fora de combate e a toda parada defensiva de Esquiva (inclusive contra múltiplos atacantes)."
+  },
+  {
+    "discId": "rapidez",
+    "disc": "Rapidez",
+    "lvl": 3,
+    "name": "Piscar",
+    "en": "Blink",
+    "owners": [],
+    "cost": "1 Teste de Sangue",
+    "pool": "Des + Atletismo",
+    "dur": "1 Turno",
+    "req": "",
+    "page": "p. 253",
+    "sys": "Cobre até 50 metros em um piscar de olhos na direção de um oponente ou cobertura e ainda realiza um ataque de Briga/Armas Brancas no mesmo turno."
+  },
+  {
+    "discId": "rapidez",
+    "disc": "Rapidez",
+    "lvl": 3,
+    "name": "Travessia",
+    "en": "Traversal",
+    "owners": [],
+    "cost": "1 Teste de Sangue",
+    "pool": "Des + Atletismo",
+    "dur": "1 Turno",
+    "req": "",
+    "page": "p. 253–254",
+    "sys": "Corre sobre paredes verticais e até sobre a água durante 1 turno sem perda de ritmo."
+  },
+  {
+    "discId": "rapidez",
+    "disc": "Rapidez",
+    "lvl": 4,
+    "name": "Gole de Elegância",
+    "en": "Draught of Elegance",
+    "owners": [],
+    "cost": "1 Teste de Sangue",
+    "pool": "—",
+    "dur": "1 Noite (ou Fome 5)",
+    "req": "",
+    "page": "p. 254",
+    "sys": "Quem bebe diretamente o sangue do usuário recebe metade da Rapidez dele (arredondada para baixo) e poderes até o limite desse nível."
+  },
+  {
+    "discId": "rapidez",
+    "disc": "Rapidez",
+    "lvl": 4,
+    "name": "Mira Infalível",
+    "en": "Unerring Aim",
+    "owners": [],
+    "cost": "1 Teste de Sangue",
+    "pool": "—",
+    "dur": "1 Ataque",
+    "req": "Amálgama: Auspícios 2",
+    "page": "p. 254",
+    "sys": "Antes de um ataque à distância, desacelera a percepção do mundo: o alvo não pode usar Esquiva nem manobras de evasão (requer apenas linha de tiro)."
+  },
+  {
+    "discId": "rapidez",
+    "disc": "Rapidez",
+    "lvl": 5,
+    "name": "Golpe Relâmpago",
+    "en": "Lightning Strike",
+    "owners": [],
+    "cost": "1 Teste de Sangue",
+    "pool": "—",
+    "dur": "1 Ataque",
+    "req": "",
+    "page": "p. 254",
+    "sys": "Golpeia em Briga ou Armas Brancas rápido demais para defesa; o alvo não rola esquiva/aparar (defende só com Dificuldade 1, salvo outro usuário de Rapidez pagando o custo)."
+  },
+  {
+    "discId": "rapidez",
+    "disc": "Rapidez",
+    "lvl": 5,
+    "name": "Fração de Segundo",
+    "en": "Split Second",
+    "owners": [],
+    "cost": "1 Teste de Sangue",
+    "pool": "—",
+    "dur": "1 Ação breve",
+    "req": "",
+    "page": "p. 254",
+    "sys": "Supera momentaneamente a narração do Narrador para agir retroativamente em uma janela de segundos (cruzar porta, desarmar detonador, fugir antes do alarme)."
+  },
+  {
+    "discId": "dominacao",
+    "disc": "Dominação",
+    "lvl": 1,
+    "name": "Turvar Memória",
+    "en": "Cloud Memory",
+    "owners": [],
+    "cost": "Grátis",
+    "pool": "Car + Dominação vs. Rac + Det",
+    "dur": "Indefinido",
+    "req": "",
+    "page": "p. 256",
+    "sys": "Pronunciando 'Esqueça!', apaga os últimos minutos da vítima. Mortal desprevenido nem rola; deixa lacuna temporal se pressionado."
+  },
+  {
+    "discId": "dominacao",
+    "disc": "Dominação",
+    "lvl": 1,
+    "name": "Compelir",
+    "en": "Compel",
+    "owners": [
+      "Sasha"
+    ],
+    "cost": "Grátis",
+    "pool": "Car + Dominação vs. Int + Det",
+    "dur": "Máx. 1 Cena (1 Turno)",
+    "req": "",
+    "page": "p. 256",
+    "sys": "Com contato visual, emite ordem simples de 1 ação cumprível em 1 turno (mortal desprevenido em primeira ordem banal não exige rolagem)."
+  },
+  {
+    "discId": "dominacao",
+    "disc": "Dominação",
+    "lvl": 2,
+    "name": "Hipnotizar",
+    "en": "Mesmerize",
+    "owners": [],
+    "cost": "1 Teste de Sangue",
+    "pool": "Man + Dominação vs. Int + Det",
+    "dur": "Até cumprir / Cena",
+    "req": "",
+    "page": "p. 256",
+    "sys": "Impõe instruções complexas imediatas (sem condicionais 'se... então'). Exige disputa contra alvos resistentes ou outro Membro."
+  },
+  {
+    "discId": "dominacao",
+    "disc": "Dominação",
+    "lvl": 2,
+    "name": "Demência",
+    "en": "Dementation",
+    "owners": [],
+    "cost": "1 Teste de Sangue / cena",
+    "pool": "Man + Dominação vs. Aut + Int",
+    "dur": "1 Cena",
+    "req": "Amálgama: Ofuscação 2",
+    "page": "p. 256–257",
+    "sys": "Em conversa casual, inflige Dano Superficial à FdV por turno; mortal Debilitado sofre surto e Membro Debilitado cede a uma Compulsão à escolha do usuário."
+  },
+  {
+    "discId": "dominacao",
+    "disc": "Dominação",
+    "lvl": 3,
+    "name": "A Mente Esquecida",
+    "en": "The Forgetful Mind",
+    "owners": [],
+    "cost": "1 Teste de Sangue",
+    "pool": "Man + Dominação vs. Int + Det",
+    "dur": "Indefinido",
+    "req": "",
+    "page": "p. 257",
+    "sys": "Reescreve blocos inteiros de memória mediante atenção total; cada margem adiciona/remove outra lembrança (imprecisa salvo em sucesso crítico)."
+  },
+  {
+    "discId": "dominacao",
+    "disc": "Dominação",
+    "lvl": 3,
+    "name": "Diretiva Submersa",
+    "en": "Submerged Directive",
+    "owners": [],
+    "cost": "Sem custo extra",
+    "pool": "Como Hipnotizar",
+    "dur": "Passivo",
+    "req": "",
+    "page": "p. 257",
+    "sys": "Permite implantar sugestão pós-hipnótica em Hipnotizar ativada por gatilho futuro (data, palavra ou pessoa), 1 por vítima."
+  },
+  {
+    "discId": "dominacao",
+    "disc": "Dominação",
+    "lvl": 4,
+    "name": "Racionalizar",
+    "en": "Rationalize",
+    "owners": [],
+    "cost": "Sem custo extra",
+    "pool": "Rac + Prontidão (Dif. 5 para resistir)",
+    "dur": "Indefinido",
+    "req": "",
+    "page": "p. 257",
+    "sys": "Vítimas acreditam genuinamente que todas as ações feitas sob Dominação partiram de livre vontade, defendendo até absurdos."
+  },
+  {
+    "discId": "dominacao",
+    "disc": "Dominação",
+    "lvl": 5,
+    "name": "Decreto Terminal",
+    "en": "Terminal Decree",
+    "owners": [],
+    "cost": "Sem Fome extra (risco de Mácula)",
+    "pool": "Como poder base",
+    "dur": "Passivo",
+    "req": "",
+    "page": "p. 257",
+    "sys": "Quebra a trava de autopreservação das vítimas: comandos autodestrutivos (atirar em si, andar para o fogo/sol) passam a exigir resistência em vez de falhar."
+  },
+  {
+    "discId": "dominacao",
+    "disc": "Dominação",
+    "lvl": 5,
+    "name": "Manipulação em Massa",
+    "en": "Mass Manipulation",
+    "owners": [],
+    "cost": "+1 Teste de Sangue",
+    "pool": "Contra o oponente mais forte",
+    "dur": "Como poder ampliado",
+    "req": "",
+    "page": "p. 257",
+    "sys": "Amplifica qualquer poder de Dominação para afetar uma multidão ou grupo inteiro que enxergue os olhos do usuário simultaneamente."
+  },
+  {
+    "discId": "fortitude",
+    "disc": "Fortitude",
+    "lvl": 1,
+    "name": "Resiliência",
+    "en": "Resilience",
+    "owners": [
+      "Sasha"
+    ],
+    "cost": "Grátis",
+    "pool": "—",
+    "dur": "Passivo",
+    "req": "",
+    "page": "p. 258",
+    "sys": "Soma seus pontos de Fortitude permanentemente ao marcador máximo de Vitalidade (já incluso em Sasha: Vit 9)."
+  },
+  {
+    "discId": "fortitude",
+    "disc": "Fortitude",
+    "lvl": 1,
+    "name": "Mente Inabalável",
+    "en": "Unswayable Mind",
+    "owners": [
+      "Duke"
+    ],
+    "cost": "Grátis",
+    "pool": "—",
+    "dur": "Passivo",
+    "req": "",
+    "page": "p. 258",
+    "sys": "Soma seus pontos de Fortitude como dados extras para resistir a coerção, intimidação, sedução e controle mental mundano ou sobrenatural."
+  },
+  {
+    "discId": "fortitude",
+    "disc": "Fortitude",
+    "lvl": 2,
+    "name": "Tenacidade",
+    "en": "Toughness",
+    "owners": [
+      "Sasha",
+      "Duke"
+    ],
+    "cost": "1 Teste de Sangue",
+    "pool": "—",
+    "dur": "1 Cena",
+    "req": "",
+    "page": "p. 258",
+    "sys": "Subtrai o nível de Fortitude de TODO Dano Superficial sofrido antes ou depois da divisão (não reduz Agravado/perdições)."
+  },
+  {
+    "discId": "fortitude",
+    "disc": "Fortitude",
+    "lvl": 2,
+    "name": "Bestas Resistentes",
+    "en": "Enduring Beasts",
+    "owners": [],
+    "cost": "Grátis (fam.) / 1 Teste de Sangue",
+    "pool": "Vig + Animalismo",
+    "dur": "1 Cena",
+    "req": "Amálgama: Animalismo 1",
+    "page": "p. 258–259",
+    "sys": "Compartilha a resistência da Fortitude com o familiar ou animais influenciados, somando níveis à Vitalidade do animal."
+  },
+  {
+    "discId": "fortitude",
+    "disc": "Fortitude",
+    "lvl": 3,
+    "name": "Desafiar a Perdição",
+    "en": "Defy Bane",
+    "owners": [
+      "Sasha"
+    ],
+    "cost": "1 Teste de Sangue",
+    "pool": "Rac + Sobrevivência (reflexo)",
+    "dur": "1 Cena / uso",
+    "req": "",
+    "page": "p. 259",
+    "sys": "Converte quantidade de Dano Agravado (fogo, sol, garras) igual aos pontos de Fortitude em Dano Superficial não curável naquela cena."
+  },
+  {
+    "discId": "fortitude",
+    "disc": "Fortitude",
+    "lvl": 3,
+    "name": "Fortalecer Fachada Interna",
+    "en": "Fortify the Inner Facade",
+    "owners": [
+      "Duke"
+    ],
+    "cost": "Grátis",
+    "pool": "—",
+    "dur": "1 Cena",
+    "req": "",
+    "page": "p. 259",
+    "sys": "Aumenta em +⌈Fortitude/2⌉ a Dificuldade de Ler a Alma, Telepatia e invasões mentais similares (aura parece em branco)."
+  },
+  {
+    "discId": "fortitude",
+    "disc": "Fortitude",
+    "lvl": 4,
+    "name": "Gole de Resistência",
+    "en": "Draught of Endurance",
+    "owners": [],
+    "cost": "1 Teste de Sangue",
+    "pool": "—",
+    "dur": "1 Noite (ou Fome 5)",
+    "req": "",
+    "page": "p. 259",
+    "sys": "Quem bebe diretamente o sangue do usuário recebe metade da Fortitude dele (arredondada para baixo) e poderes até o limite desse nível."
+  },
+  {
+    "discId": "fortitude",
+    "disc": "Fortitude",
+    "lvl": 5,
+    "name": "Carne de Mármore",
+    "en": "Flesh of Marble",
+    "owners": [],
+    "cost": "2 Testes de Sangue",
+    "pool": "—",
+    "dur": "1 Cena",
+    "req": "",
+    "page": "p. 259–260",
+    "sys": "Ignora a primeira fonte de dano físico sofrida a cada turno (inclui fogo, exclui luz solar). Um sucesso crítico no ataque ignora esta proteção."
+  },
+  {
+    "discId": "fortitude",
+    "disc": "Fortitude",
+    "lvl": 5,
+    "name": "Proeza pela Dor",
+    "en": "Prowess from Pain",
+    "owners": [],
+    "cost": "1 Teste de Sangue",
+    "pool": "—",
+    "dur": "1 Cena",
+    "req": "",
+    "page": "p. 260",
+    "sys": "Ignora todas as penalidades por Debilitação física e aumenta 1 Atributo Físico em +1 ponto por caixa de dano no marcador (máx. Surto de Sangue + 6)."
+  },
+  {
+    "discId": "ofuscacao",
+    "disc": "Ofuscação",
+    "lvl": 1,
+    "name": "Manto das Sombras",
+    "en": "Cloak of Shadows",
+    "owners": [
+      "Kacey",
+      "Sabá"
+    ],
+    "cost": "Grátis",
+    "pool": "—",
+    "dur": "1 Cena (imóvel)",
+    "req": "",
+    "page": "p. 261",
+    "sys": "Parado e silencioso em cobertura, passa despercebido por sentidos mundanos até se mover ou ser exposto."
+  },
+  {
+    "discId": "ofuscacao",
+    "disc": "Ofuscação",
+    "lvl": 1,
+    "name": "Silêncio da Morte",
+    "en": "Silence of Death",
+    "owners": [],
+    "cost": "Grátis",
+    "pool": "—",
+    "dur": "1 Cena",
+    "req": "",
+    "page": "p. 261",
+    "sys": "Anula completamente passos, farfalhar de roupas e pequenos ruídos do usuário (não silencia gritos ou impactos distantes)."
+  },
+  {
+    "discId": "ofuscacao",
+    "disc": "Ofuscação",
+    "lvl": 2,
+    "name": "Passagem Invisível",
+    "en": "Unseen Passage",
+    "owners": [
+      "Kacey",
+      "Sabá"
+    ],
+    "cost": "1 Teste de Sangue",
+    "pool": "—",
+    "dur": "1 Cena / detecção",
+    "req": "",
+    "page": "p. 261",
+    "sys": "Move-se livremente oculto de olhares mortais enquanto não gritar, cheirar forte ou atacar; Sentir o Invisível testa Rac/Det + Ausp. vs. Rac + Ofusc."
+  },
+  {
+    "discId": "ofuscacao",
+    "disc": "Ofuscação",
+    "lvl": 3,
+    "name": "Fantasma na Máquina",
+    "en": "Ghost in the Machine",
+    "owners": [
+      "Kacey"
+    ],
+    "cost": "Sem custo extra",
+    "pool": "—",
+    "dur": "Mesma do poder",
+    "req": "",
+    "page": "p. 262",
+    "sys": "Transmite Ofuscação ao vivo para câmeras e telas (+3 Dif. para identificá-lo em registros posteriores e +3 dados contra vigilância eletrônica)."
+  },
+  {
+    "discId": "ofuscacao",
+    "disc": "Ofuscação",
+    "lvl": 3,
+    "name": "Máscara de Mil Faces",
+    "en": "Mask of a Thousand Faces",
+    "owners": [
+      "Kacey"
+    ],
+    "cost": "1 Teste de Sangue",
+    "pool": "—",
+    "dur": "1 Cena",
+    "req": "",
+    "page": "p. 262",
+    "sys": "Assume rosto genérico e esquecível adequado à multidão local, permitindo interagir e conversar normalmente com mortais."
+  },
+  {
+    "discId": "ofuscacao",
+    "disc": "Ofuscação",
+    "lvl": 4,
+    "name": "Ocultar",
+    "en": "Conceal",
+    "owners": [],
+    "cost": "1 Teste de Sangue",
+    "pool": "Int + Ofuscação",
+    "dur": "1 Noite (+1/margem)",
+    "req": "Amálgama: Auspícios 3",
+    "page": "p. 262",
+    "sys": "Toca um objeto inanimado (de um anel Dif. 2 a uma casa Dif. 6) e o torna ignorado por observadores, ocultando inclusive quem estiver dentro."
+  },
+  {
+    "discId": "ofuscacao",
+    "disc": "Ofuscação",
+    "lvl": 4,
+    "name": "Desaparecer",
+    "en": "Vanish",
+    "owners": [],
+    "cost": "Como poder ampliado",
+    "pool": "Rac + Ofusc. vs. Rac + Pront.",
+    "dur": "Como poder ampliado",
+    "req": "Pré-req: Manto das Sombras",
+    "page": "p. 262–263",
+    "sys": "Ativa Manto das Sombras ou Passagem Invisível mesmo sob observação direta; contra mortais, turva até a memória de terem visto alguém ali."
+  },
+  {
+    "discId": "ofuscacao",
+    "disc": "Ofuscação",
+    "lvl": 5,
+    "name": "Ocultar o Grupo",
+    "en": "Cloak the Gathering",
+    "owners": [],
+    "cost": "+1 Teste de Sangue",
+    "pool": "—",
+    "dur": "Como poder estendido",
+    "req": "",
+    "page": "p. 263",
+    "sys": "Estende qualquer poder de Ofuscação conhecido a um número de aliados voluntários igual ao Raciocínio (+1 por Teste de Sangue extra)."
+  },
+  {
+    "discId": "ofuscacao",
+    "disc": "Ofuscação",
+    "lvl": 5,
+    "name": "Disfarce do Impostor",
+    "en": "Impostor's Guise",
+    "owners": [],
+    "cost": "1 Teste de Sangue",
+    "pool": "Rac + Ofusc. / Man + Perf.",
+    "dur": "1 Cena",
+    "req": "Pré-req: Máscara de Mil Faces",
+    "page": "p. 263",
+    "sys": "Após estudar o alvo por pelo menos 5 minutos, assume a aparência física exata de uma pessoa específica de qualquer porte físico."
+  },
+  {
+    "discId": "potencia",
+    "disc": "Potência",
+    "lvl": 1,
+    "name": "Corpo Letal",
+    "en": "Lethal Body",
+    "owners": [
+      "Nate",
+      "Duke"
+    ],
+    "cost": "Grátis",
+    "pool": "—",
+    "dur": "Passivo",
+    "req": "",
+    "page": "p. 264",
+    "sys": "Ataques desarmados podem causar Dano Agravado em mortais e ignoram 1 nível de blindagem por ponto de Potência."
+  },
+  {
+    "discId": "potencia",
+    "disc": "Potência",
+    "lvl": 1,
+    "name": "Salto Elevado",
+    "en": "Soaring Leap",
+    "owners": [],
+    "cost": "Grátis",
+    "pool": "—",
+    "dur": "Passivo",
+    "req": "",
+    "page": "p. 264",
+    "sys": "Salta sem impulso até 3 × Potência metros na vertical ou 5 × Potência metros na horizontal."
+  },
+  {
+    "discId": "potencia",
+    "disc": "Potência",
+    "lvl": 2,
+    "name": "Proeza",
+    "en": "Prowess",
+    "owners": [
+      "Nate",
+      "Duke",
+      "Sabá"
+    ],
+    "cost": "1 Teste de Sangue",
+    "pool": "—",
+    "dur": "1 Cena",
+    "req": "",
+    "page": "p. 264",
+    "sys": "Soma o nível de Potência ao dano desarmado (inclusive contra vampiros), a feitos de Força bruta e metade (arred. p/ cima) ao dano Corpo a Corpo."
+  },
+  {
+    "discId": "potencia",
+    "disc": "Potência",
+    "lvl": 3,
+    "name": "Alimentação Brutal",
+    "en": "Brutal Feed",
+    "owners": [],
+    "cost": "Grátis",
+    "pool": "—",
+    "dur": "1 Alimentação",
+    "req": "",
+    "page": "p. 264",
+    "sys": "Drena um humano por completo em segundos (normalmente 1 turno): cada Fome saciada causa 1 Dano Agravado à vítima."
+  },
+  {
+    "discId": "potencia",
+    "disc": "Potência",
+    "lvl": 3,
+    "name": "Centelha de Fúria",
+    "en": "Spark of Rage",
+    "owners": [],
+    "cost": "1 Teste de Sangue",
+    "pool": "Man + Potência vs. Aut + Int",
+    "dur": "1 Cena",
+    "req": "Amálgama: Presença 3",
+    "page": "p. 265",
+    "sys": "Soma Potência para incitar violência em pessoas ou multidões e pode forçar outro Membro a testar Frenesi de Fúria (Dif. 3)."
+  },
+  {
+    "discId": "potencia",
+    "disc": "Potência",
+    "lvl": 3,
+    "name": "Pegada Sobrenatural",
+    "en": "Uncanny Grip",
+    "owners": [],
+    "cost": "1 Teste de Sangue",
+    "pool": "—",
+    "dur": "1 Cena",
+    "req": "",
+    "page": "p. 265",
+    "sys": "Crava dedos e pés em pedra, metal ou madeira macios para escalar ou ficar pendurado sem teste (deixa marcas/sulcos evidentes)."
+  },
+  {
+    "discId": "potencia",
+    "disc": "Potência",
+    "lvl": 4,
+    "name": "Gole de Vigor",
+    "en": "Draught of Might",
+    "owners": [],
+    "cost": "1 Teste de Sangue",
+    "pool": "—",
+    "dur": "1 Noite (ou Fome 5)",
+    "req": "",
+    "page": "p. 265",
+    "sys": "Quem bebe diretamente o sangue do usuário recebe metade da Potência dele (arredondada para baixo) e poderes até o limite desse nível."
+  },
+  {
+    "discId": "potencia",
+    "disc": "Potência",
+    "lvl": 5,
+    "name": "Terremoto",
+    "en": "Earthshock",
+    "owners": [],
+    "cost": "2 Testes de Sangue",
+    "pool": "Des + Atletismo (Dif. 3 p/ alvos)",
+    "dur": "1 Uso",
+    "req": "",
+    "page": "p. 265",
+    "sys": "Golpeia o chão gerando onda de choque num raio de 5 metros: falha derruba prono e consome a ação de todos na área."
+  },
+  {
+    "discId": "potencia",
+    "disc": "Potência",
+    "lvl": 5,
+    "name": "Punho de Caim",
+    "en": "Fist of Caine",
+    "owners": [],
+    "cost": "1 Teste de Sangue",
+    "pool": "—",
+    "dur": "1 Cena",
+    "req": "",
+    "page": "p. 266",
+    "sys": "Por uma cena, ataques desarmados em Briga causam Dano Agravado em mortais e seres sobrenaturais, podendo empalar ou decapitar."
+  },
+  {
+    "discId": "presenca",
+    "disc": "Presença",
+    "lvl": 1,
+    "name": "Fascínio (Awe)",
+    "en": "Awe",
+    "owners": [
+      "Duke",
+      "Isabella"
+    ],
+    "cost": "Grátis",
+    "pool": "Man + Presença vs. Aut + Int",
+    "dur": "1 Cena / encerrar",
+    "req": "",
+    "page": "p. 267",
+    "sys": "Soma Presença a Persuasão, Performance e outras paradas sociais ligadas a Carisma. Alvo que suspeitar resiste com Aut + Int."
+  },
+  {
+    "discId": "presenca",
+    "disc": "Presença",
+    "lvl": 1,
+    "name": "Amedrontar (Daunt)",
+    "en": "Daunt",
+    "owners": [
+      "Nate",
+      "Duke"
+    ],
+    "cost": "Grátis",
+    "pool": "—",
+    "dur": "1 Cena / encerrar",
+    "req": "",
+    "page": "p. 267",
+    "sys": "Soma Presença a testes de Intimidação; quem tentar atacar o usuário precisa primeiro vencer um teste de Det + Autocontrole."
+  },
+  {
+    "discId": "presenca",
+    "disc": "Presença",
+    "lvl": 2,
+    "name": "Beijo Prolongado",
+    "en": "Lingering Kiss",
+    "owners": [
+      "Nate",
+      "Duke"
+    ],
+    "cost": "Grátis",
+    "pool": "—",
+    "dur": "Até resistir",
+    "req": "",
+    "page": "p. 267",
+    "sys": "Mortais mordidos ficam viciados no Beijo (+Presença em Carisma contra o alvo); a vítima só quebra após 3 semanas vencendo FdV (Dif. = Presença)."
+  },
+  {
+    "discId": "presenca",
+    "disc": "Presença",
+    "lvl": 3,
+    "name": "Olhar Aterrorizante",
+    "en": "Dread Gaze",
+    "owners": [],
+    "cost": "1 Teste de Sangue",
+    "pool": "Car + Presença vs. Aut + Det",
+    "dur": "1 Turno",
+    "req": "",
+    "page": "p. 267–268",
+    "sys": "Expõe presas e semblante predatório: vitória faz mortais fugirem e impede vampiros de atacar (salvo gastando FdV = margem; crítico gera Rötschreck)."
+  },
+  {
+    "discId": "presenca",
+    "disc": "Presença",
+    "lvl": 3,
+    "name": "Transe",
+    "en": "Entrancement",
+    "owners": [],
+    "cost": "1 Teste de Sangue",
+    "pool": "Car + Presença vs. Aut + Rac",
+    "dur": "1h + 1h/margem",
+    "req": "",
+    "page": "p. 268",
+    "sys": "Encanta um alvo tornando-o devotado e disposto a agradar o vampiro (+Presença em paradas sociais), sem chegar ao suicídio físico."
+  },
+  {
+    "discId": "presenca",
+    "disc": "Presença",
+    "lvl": 4,
+    "name": "Voz Irresistível",
+    "en": "Irresistible Voice",
+    "owners": [],
+    "cost": "Sem custo extra",
+    "pool": "—",
+    "dur": "Passivo",
+    "req": "Amálgama: Dominação 1",
+    "page": "p. 268",
+    "sys": "Dispensa contato visual para usar Dominação: apenas ser ouvido claramente pela vítima já basta (não funciona por gravações/telas)."
+  },
+  {
+    "discId": "presenca",
+    "disc": "Presença",
+    "lvl": 4,
+    "name": "Convocar",
+    "en": "Summon",
+    "owners": [],
+    "cost": "1 Teste de Sangue",
+    "pool": "Man + Presença vs. Aut + Int",
+    "dur": "1 Noite",
+    "req": "",
+    "page": "p. 268",
+    "sys": "Após 5 minutos de concentração, atrai uma vítima conhecida (sobre quem já usou Presença ou provou sangue) rumo ao usuário sem risco letal direto."
+  },
+  {
+    "discId": "presenca",
+    "disc": "Presença",
+    "lvl": 5,
+    "name": "Majestade",
+    "en": "Majesty",
+    "owners": [],
+    "cost": "2 Testes de Sangue",
+    "pool": "Car + Presença vs. Aut + Det",
+    "dur": "1 Cena",
+    "req": "",
+    "page": "p. 268–269",
+    "sys": "Aura divina ou infernal paralisa observadores; agir contra o usuário exige vencer disputa (só sucesso crítico garante imunidade na cena)."
+  },
+  {
+    "discId": "presenca",
+    "disc": "Presença",
+    "lvl": 5,
+    "name": "Magnetismo Estelar",
+    "en": "Star Magnetism",
+    "owners": [],
+    "cost": "+1 Teste de Sangue",
+    "pool": "—",
+    "dur": "Como poder usado",
+    "req": "",
+    "page": "p. 269",
+    "sys": "Transmite Fascínio, Amedrontar e Transe ao vivo por câmeras, telas, streaming ou áudio em tempo real (gravações perdem o efeito)."
+  },
+  {
+    "discId": "metamorfose",
+    "disc": "Metamorfose",
+    "lvl": 1,
+    "name": "Olhos da Besta",
+    "en": "Eyes of the Beast",
+    "owners": [],
+    "cost": "Grátis",
+    "pool": "—",
+    "dur": "À vontade",
+    "req": "",
+    "page": "p. 269",
+    "sys": "Olhos brilham em vermelho vivo ignorando escuridão total (+2 dados em Intimidação contra mortais; quebra a Máscara à vista)."
+  },
+  {
+    "discId": "metamorfose",
+    "disc": "Metamorfose",
+    "lvl": 1,
+    "name": "Peso da Pena",
+    "en": "Weight of the Feather",
+    "owners": [],
+    "cost": "Grátis",
+    "pool": "Rac + Sobrevivência (Dif. 3 reação)",
+    "dur": "À vontade",
+    "req": "",
+    "page": "p. 269–270",
+    "sys": "Reduz massa e densidade efetiva quase a zero: imuniza contra quedas, colisões e não dispara sensores de pressão."
+  },
+  {
+    "discId": "metamorfose",
+    "disc": "Metamorfose",
+    "lvl": 2,
+    "name": "Armas Selvagens",
+    "en": "Feral Weapons",
+    "owners": [],
+    "cost": "1 Teste de Sangue",
+    "pool": "—",
+    "dur": "1 Cena",
+    "req": "",
+    "page": "p. 270",
+    "sys": "Alongamento de garras ou presas: +2 de dano em Briga, causa Dano Agravado a mortais e seu Dano Superficial em vampiros não é dividido pela metade."
+  },
+  {
+    "discId": "metamorfose",
+    "disc": "Metamorfose",
+    "lvl": 3,
+    "name": "Fusão com a Terra",
+    "en": "Earth Meld",
+    "owners": [],
+    "cost": "1 Teste de Sangue",
+    "pool": "—",
+    "dur": "1+ Dia / perturbado",
+    "req": "",
+    "page": "p. 270",
+    "sys": "Afunda em solo natural (terra, rocha, grama — nunca asfalto/concreto) em 1 turno deixando objetos na superfície, protegido da luz do dia."
+  },
+  {
+    "discId": "metamorfose",
+    "disc": "Metamorfose",
+    "lvl": 3,
+    "name": "Mudança de Forma",
+    "en": "Shapechange",
+    "owners": [],
+    "cost": "1 Teste de Sangue",
+    "pool": "—",
+    "dur": "1 Cena",
+    "req": "",
+    "page": "p. 270–271",
+    "sys": "Em 1 turno, assume a forma de 1 animal de massa equivalente (lobo, felino grande, serpente), herdando Atributos Físicos e sentidos animais."
+  },
+  {
+    "discId": "metamorfose",
+    "disc": "Metamorfose",
+    "lvl": 4,
+    "name": "Metamorfose",
+    "en": "Metamorphosis",
+    "owners": [],
+    "cost": "1 Teste de Sangue",
+    "pool": "—",
+    "dur": "1 Cena",
+    "req": "Pré-req: Mudança de Forma",
+    "page": "p. 271",
+    "sys": "Ganha uma segunda forma animal com alteração drástica de tamanho (morcego, rato, corvo, inseto gigante ou víbora)."
+  },
+  {
+    "discId": "metamorfose",
+    "disc": "Metamorfose",
+    "lvl": 5,
+    "name": "Forma de Névoa",
+    "en": "Mist Form",
+    "owners": [],
+    "cost": "1 a 3 Testes de Sangue",
+    "pool": "—",
+    "dur": "1 Cena",
+    "req": "",
+    "page": "p. 271",
+    "sys": "Transforma-se em nuvem de névoa (3 turnos; -1 turno por Teste de Sangue extra): passa por frestas e só sofre dano de fogo, sol ou ataques espirituais."
+  },
+  {
+    "discId": "metamorfose",
+    "disc": "Metamorfose",
+    "lvl": 5,
+    "name": "Coração Livre",
+    "en": "The Unfettered Heart",
+    "owners": [],
+    "cost": "Grátis (For + Det p/ expulsar)",
+    "pool": "For + Det (Dif. 5)",
+    "dur": "Passivo",
+    "req": "",
+    "page": "p. 271",
+    "sys": "O coração desloca-se no tórax: +3 Dif. para estacar fora de combate e só é estacado em combate por sucesso crítico; pode expelir estaca a cada hora (salvo Fome 5)."
+  },
+  {
+    "discId": "feiticaria",
+    "disc": "Feitiçaria de Sangue",
+    "lvl": 1,
+    "name": "Vitae Corrosiva",
+    "en": "Corrosive Vitae",
+    "owners": [],
+    "cost": "1+ Testes de Sangue",
+    "pool": "—",
+    "dur": "Instantâneo",
+    "req": "",
+    "page": "p. 272",
+    "sys": "Torna o próprio sangue ácido para matéria inanimada: cada Teste de Sangue corrói ~200 g de ferro/aço ou ~10 cm² de concreto/madeira (ex.: algemas)."
+  },
+  {
+    "discId": "feiticaria",
+    "disc": "Feitiçaria de Sangue",
+    "lvl": 1,
+    "name": "Um Gosto por Sangue",
+    "en": "A Taste for Blood",
+    "owners": [],
+    "cost": "Grátis",
+    "pool": "Det + Feitiçaria (Dif. 3)",
+    "dur": "Instantâneo",
+    "req": "",
+    "page": "p. 272",
+    "sys": "Ao provar uma gota, descobre Ressonância/intensidade (mortal), se é carniçal/Membro/outro ser, e Potência do Sangue aproximada (crítico revela diablerie e geração ±1)."
+  },
+  {
+    "discId": "feiticaria",
+    "disc": "Feitiçaria de Sangue",
+    "lvl": 2,
+    "name": "Extinguir Vitae",
+    "en": "Extinguish Vitae",
+    "owners": [],
+    "cost": "1 Teste de Sangue",
+    "pool": "Int + Feit. vs. Vig + Aut",
+    "dur": "Instantâneo",
+    "req": "",
+    "page": "p. 273",
+    "sys": "À vista e gesticulando por 1 turno, coalha a Vitae de outro Membro aumentando a Fome do alvo em +1 (+2 em crítico)."
+  },
+  {
+    "discId": "feiticaria",
+    "disc": "Feitiçaria de Sangue",
+    "lvl": 3,
+    "name": "Sangue de Potência",
+    "en": "Blood of Potency",
+    "owners": [],
+    "cost": "1 Teste de Sangue",
+    "pool": "Det + Feit. (Dif. 2 + Pot. Sangue)",
+    "dur": "1 Cena / 1 Noite",
+    "req": "",
+    "page": "p. 273",
+    "sys": "Aumenta temporariamente a Potência do Sangue em +1 (+2 em crítico), podendo inclusive ultrapassar o teto da geração."
+  },
+  {
+    "discId": "feiticaria",
+    "disc": "Feitiçaria de Sangue",
+    "lvl": 3,
+    "name": "Toque do Escorpião",
+    "en": "Scorpion's Touch",
+    "owners": [],
+    "cost": "1+ Testes de Sangue",
+    "pool": "For + Feit. vs. Vig + Ocult./Fort.",
+    "dur": "1 Cena (veneno)",
+    "req": "",
+    "page": "p. 273–274",
+    "sys": "Transmuta Vitae em veneno de contato (lâminas ou cuspido com Des + Atl.): margem causa Dano Agravado e desmaio imediato em mortais, ou Superficial não-dividido em Membros."
+  },
+  {
+    "discId": "feiticaria",
+    "disc": "Feitiçaria de Sangue",
+    "lvl": 4,
+    "name": "Roubo de Vitae",
+    "en": "Theft of Vitae",
+    "owners": [],
+    "cost": "1 Teste de Sangue",
+    "pool": "Rac + Feit. vs. Rac + Ocult.",
+    "dur": "1 Alimentação",
+    "req": "",
+    "page": "p. 274",
+    "sys": "Abre ferida arterial à distância em mortal na linha de visão e puxa o sangue em arco pelo ar ao dobro da velocidade (extasia a presa e fecha sem vestígios)."
+  },
+  {
+    "discId": "feiticaria",
+    "disc": "Feitiçaria de Sangue",
+    "lvl": 5,
+    "name": "Carícia de Baal",
+    "en": "Baal's Caress",
+    "owners": [],
+    "cost": "1+ Testes de Sangue",
+    "pool": "For + Feit. vs. Vig + Ocult./Fort.",
+    "dur": "1 Cena (veneno)",
+    "req": "",
+    "page": "p. 274",
+    "sys": "Veneno letal como Toque do Escorpião: 1 ponto mata mortal instantaneamente; em Membros causa Dano Agravado na margem e nova disputa força Torpor ao dormir."
+  },
+  {
+    "discId": "feiticaria",
+    "disc": "Feitiçaria de Sangue",
+    "lvl": 5,
+    "name": "Caldeirão de Sangue",
+    "en": "Cauldron of Blood",
+    "owners": [],
+    "cost": "1 Teste de Sangue + 1+ Mácula",
+    "pool": "Det + Feit. vs. Aut + Ocult./Fort.",
+    "dur": "1 Turno",
+    "req": "",
+    "page": "p. 274",
+    "sys": "Ao tocar a vítima, ferve seu sangue: margem em Dano Agravado (mortal morre com ≥1 ponto; Membro soma +1 Fome por ponto até Fome 5)."
+  },
+  {
+    "discId": "rituais",
+    "disc": "Rituais",
+    "lvl": 1,
+    "name": "Caminhada do Sangue",
+    "en": "Blood Walk",
+    "owners": [],
+    "cost": "1+ Teste de Sangue",
+    "pool": "Int + Feit. (Dif. 2)",
+    "dur": "Instantâneo",
+    "req": "Taça de prata c/ sangue do alvo",
+    "page": "p. 276",
+    "sys": "Expande Um Gosto por Sangue revelando nome, geração e senhor do Membro estudado (ou linhagem mortal e Laços de Sangue)."
+  },
+  {
+    "discId": "rituais",
+    "disc": "Rituais",
+    "lvl": 1,
+    "name": "Aderência do Inseto",
+    "en": "Clinging of the Insect",
+    "owners": [],
+    "cost": "1 Teste de Sangue",
+    "pool": "Int + Feit. (Dif. 2)",
+    "dur": "1 Cena (crítico: 1 noite)",
+    "req": "Aranha viva macerada",
+    "page": "p. 276",
+    "sys": "Bebe a mistura e adere a paredes e tetos à metade do passo normal, sem cair enquanto mantiver ao menos um membro em contato."
+  },
+  {
+    "discId": "rituais",
+    "disc": "Rituais",
+    "lvl": 1,
+    "name": "Criar Pedra de Sangue",
+    "en": "Craft Bloodstone",
+    "owners": [],
+    "cost": "1 Teste de Sangue + 1 L sangue",
+    "pool": "Int + Feit. (Dif. 2)",
+    "dur": "Até destruir / máx. Feit.",
+    "req": "Minério de ferro/ímã",
+    "page": "p. 276",
+    "sys": "Após 3 noites de rito, sintoniza uma pedra rastreadora cuja direção exata o feiticeiro sente a qualquer distância."
+  },
+  {
+    "discId": "rituais",
+    "disc": "Rituais",
+    "lvl": 1,
+    "name": "Despertar com o Frescor da Noite",
+    "en": "Wake with Evening's Freshness",
+    "owners": [],
+    "cost": "1 Teste de Sangue",
+    "pool": "Sem teste de Ritual",
+    "dur": "1 Dia (gatilho)",
+    "req": "Ossos e penas de galo queimados",
+    "page": "p. 276",
+    "sys": "Espalhado ao redor do refúgio antes de dormir; ao primeiro sinal de perigo diurno, desperta em alerta total ignorando penalidades do dia por 1 cena."
+  },
+  {
+    "discId": "rituais",
+    "disc": "Rituais",
+    "lvl": 1,
+    "name": "Proteção contra Carniçais",
+    "en": "Ward Against Ghouls",
+    "owners": [],
+    "cost": "1 Teste de Sangue",
+    "pool": "Int + Feit. (Dif. 2)",
+    "dur": "Indefinido",
+    "req": "Apenas sangue do feiticeiro",
+    "page": "p. 277",
+    "sys": "Glifo em objeto: qualquer carniçal que tocar sofre 3 de Dano Superficial (Agravado em crítico) e precisa vencer FdV ou não toca de novo."
+  },
+  {
+    "discId": "rituais",
+    "disc": "Rituais",
+    "lvl": 2,
+    "name": "Comunicar-se com o Senhor",
+    "en": "Communicate with Kindred Sire",
+    "owners": [],
+    "cost": "1 Teste de Sangue",
+    "pool": "Int + Feit. (Dif. 3)",
+    "dur": "10 min / até distração",
+    "req": "Objeto do senhor + bacia de prata",
+    "page": "p. 277",
+    "sys": "Abre elo telepático bilateral com o próprio senhor por 10 minutos, livre de escutas eletrônicas."
+  },
+  {
+    "discId": "rituais",
+    "disc": "Rituais",
+    "lvl": 2,
+    "name": "Olhos de Babel",
+    "en": "Eyes of Babel",
+    "owners": [],
+    "cost": "1 Teste de Sangue",
+    "pool": "Int + Feit. (Dif. 3)",
+    "dur": "1 Cena (crítico: 1 semana)",
+    "req": "Olho e língua frescos da vítima",
+    "page": "p. 277",
+    "sys": "Ao devorar os órgãos preparados, lê e fala fluentemente qualquer idioma conhecido pela vítima durante a duração."
+  },
+  {
+    "discId": "rituais",
+    "disc": "Rituais",
+    "lvl": 2,
+    "name": "Iluminar a Trilha da Presa",
+    "en": "Illuminate the Trail of Prey",
+    "owners": [],
+    "cost": "1 Teste de Sangue",
+    "pool": "Int + Feit. (Dif. 3)",
+    "dur": "1 Noite",
+    "req": "Fita de cetim branca",
+    "page": "p. 277",
+    "sys": "A fita absorve o sangue e revela como um rastro luminoso visível apenas ao usuário o caminho percorrido por um alvo conhecido."
+  },
+  {
+    "discId": "rituais",
+    "disc": "Rituais",
+    "lvl": 2,
+    "name": "Verdade do Sangue",
+    "en": "Truth of Blood",
+    "owners": [],
+    "cost": "1 Teste de Sangue + 0,5 L alvo",
+    "pool": "Int + Feit. vs. Aut + Det",
+    "dur": "1 Cena (3+ perg.)",
+    "req": "Meio litro de sangue do sujeito",
+    "page": "p. 277",
+    "sys": "Poção que compele o alvo cujo sangue foi usado a responder honestamente à verdade que ele sabe sobre até 3 perguntas (+1/margem)."
+  },
+  {
+    "discId": "rituais",
+    "disc": "Rituais",
+    "lvl": 2,
+    "name": "Proteção contra Espíritos",
+    "en": "Ward Against Spirits",
+    "owners": [],
+    "cost": "1 Teste de Sangue",
+    "pool": "Int + Feit. (Dif. 3)",
+    "dur": "Indefinido",
+    "req": "Sal ou pó de tijolo",
+    "page": "p. 278",
+    "sys": "Glifo em objeto que queima e bloqueia seres incorpóreos/espíritos ao tocar ou tentar manipulá-lo."
+  },
+  {
+    "discId": "rituais",
+    "disc": "Rituais",
+    "lvl": 2,
+    "name": "Círculo de Proteção contra Carniçais",
+    "en": "Warding Circle Against Ghouls",
+    "owners": [],
+    "cost": "1 Teste de Sangue",
+    "pool": "Int + Feit. (Dif. 3)",
+    "dur": "1 Noite (ou cena)",
+    "req": "Osso humano embebido em sangue",
+    "page": "p. 278",
+    "sys": "Desenha barreira circular no chão (até 3 m) que fere e impede a passagem de carniçais."
+  },
+  {
+    "discId": "rituais",
+    "disc": "Rituais",
+    "lvl": 3,
+    "name": "Chamado de Dagon",
+    "en": "Dagon's Call",
+    "owners": [],
+    "cost": "1 Teste de Sangue",
+    "pool": "Det + Feit. vs. Vig + Det",
+    "dur": "Até 3 turnos",
+    "req": "Adaga cerimonial + sangue prévio da vítima",
+    "page": "p. 278",
+    "sys": "À distância (até 1 semana após tocar/ingerir sangue do usuário), perfura a própria pele rompendo os vasos da vítima (margem = Dano Agravado; até 2 repetições)."
+  },
+  {
+    "discId": "rituais",
+    "disc": "Rituais",
+    "lvl": 3,
+    "name": "Desvio da Ruína de Madeira",
+    "en": "Deflection of Wooden Doom",
+    "owners": [],
+    "cost": "1 Teste de Sangue",
+    "pool": "Sem teste de Ritual",
+    "dur": "1 Noite (1 estaca)",
+    "req": "Lascas de madeira e cera",
+    "page": "p. 278",
+    "sys": "Bebe a cera antes de agir: a primeira estaca que atingiria seu coração estilhaça automaticamente ao contato."
+  },
+  {
+    "discId": "rituais",
+    "disc": "Rituais",
+    "lvl": 3,
+    "name": "Essência do Ar",
+    "en": "Essence of Air",
+    "owners": [],
+    "cost": "1 Teste de Sangue",
+    "pool": "Int + Feit. (Dif. 4)",
+    "dur": "1 Cena (poção dura 1 noite)",
+    "req": "Folhas e bagas de beladona",
+    "page": "p. 278–279",
+    "sys": "Ao beber a poção negra, voa ou paira em velocidade de corrida (carregar outra pessoa reduz para ritmo de caminhada)."
+  },
+  {
+    "discId": "rituais",
+    "disc": "Rituais",
+    "lvl": 3,
+    "name": "Andarilho do Fogo",
+    "en": "Firewalker",
+    "owners": [],
+    "cost": "1 Teste de Sangue",
+    "pool": "Vig + Det (Dif. 3) + Int + Feit. (4)",
+    "dur": "Resto da noite",
+    "req": "Ponta do dedo sacrificada do conjurador",
+    "page": "p. 279",
+    "sys": "Ao queimar a ponta de um dedo em cálice dourado, divide todo Dano por Fogo pela metade pelo resto da noite (pode proteger aliados sacrificando outro dedo)."
+  },
+  {
+    "discId": "rituais",
+    "disc": "Rituais",
+    "lvl": 3,
+    "name": "Proteção contra Lupinos",
+    "en": "Ward Against Lupines",
+    "owners": [],
+    "cost": "1 Teste de Sangue",
+    "pool": "Int + Feit. (Dif. 4)",
+    "dur": "Indefinido",
+    "req": "Pó de prata + sangue",
+    "page": "p. 279",
+    "sys": "Glifo em objeto que repele e queima lobisomens em qualquer forma ao tocarem no item."
+  },
+  {
+    "discId": "rituais",
+    "disc": "Rituais",
+    "lvl": 3,
+    "name": "Círculo de Proteção contra Espíritos",
+    "en": "Warding Circle Against Spirits",
+    "owners": [],
+    "cost": "1 Teste de Sangue",
+    "pool": "Int + Feit. (Dif. 4)",
+    "dur": "1 Noite",
+    "req": "Faca de ferro + sal + sangue",
+    "page": "p. 279",
+    "sys": "Círculo protetor no chão contra entidades espirituais (humano ocultista pode tentar reconstruí-lo com Int + Ocult. Dif. 6 se tiver ajuda sobrenatural)."
+  },
+  {
+    "discId": "rituais",
+    "disc": "Rituais",
+    "lvl": 4,
+    "name": "Defesa do Refúgio Sagrado",
+    "en": "Defense of the Sacred Haven",
+    "owners": [],
+    "cost": "1 Teste de Sangue",
+    "pool": "Int + Feit. (Dif. 5 ao nascer do sol)",
+    "dur": "1 Dia (até sair)",
+    "req": "Apenas sangue do feiticeiro (~1h)",
+    "page": "p. 279",
+    "sys": "Cobre uma área de até 6 m de raio com trevas místicas que bloqueiam completamente o dano solar durante o dia enquanto o conjurador permanecer dentro."
+  },
+  {
+    "discId": "rituais",
+    "disc": "Rituais",
+    "lvl": 4,
+    "name": "Olhos do Falcão Noturno",
+    "en": "Eyes of the Nighthawk",
+    "owners": [],
+    "cost": "1 Teste de Sangue",
+    "pool": "Int + Feit. (Dif. 5)",
+    "dur": "1 Noite",
+    "req": "Corvo/ave carnívora (olhos extraídos ao fim)",
+    "page": "p. 279–280",
+    "sys": "Possui a visão e o voo de uma ave carnívora sem limite de alcance (crítico realiza ações simples); não arrancar os olhos da ave ao fim cega o conjurador por 3 noites."
+  },
+  {
+    "discId": "rituais",
+    "disc": "Rituais",
+    "lvl": 4,
+    "name": "Passagem Incorpórea",
+    "en": "Incorporeal Passage",
+    "owners": [],
+    "cost": "1 Teste de Sangue",
+    "pool": "Int + Feit. (Dif. 5)",
+    "dur": "1 Cena / soltar caco",
+    "req": "Espelho estilhaçado",
+    "page": "p. 280",
+    "sys": "Enquanto segurar um caco do espelho ensanguentado, torna-se fantasmagórico: atravessa paredes em linha reta e fica imune a dano físico (salvo fogo, sol e magia espiritual)."
+  },
+  {
+    "discId": "rituais",
+    "disc": "Rituais",
+    "lvl": 4,
+    "name": "Proteção contra Cainitas",
+    "en": "Ward Against Cainites",
+    "owners": [],
+    "cost": "1 Teste de Sangue",
+    "pool": "Int + Feit. (Dif. 5) + teste Rötschreck",
+    "dur": "Indefinido",
+    "req": "Cinzas mornas de fogo ativo",
+    "page": "p. 280",
+    "sys": "Glifo contra qualquer outro vampiro; exige testar Frenesi de Terror ao inscrever com cinzas vivas. Auspícios + Feit. pode ler a assinatura do autor."
+  },
+  {
+    "discId": "rituais",
+    "disc": "Rituais",
+    "lvl": 4,
+    "name": "Círculo de Proteção contra Lupinos",
+    "en": "Warding Circle Against Lupines",
+    "owners": [],
+    "cost": "1 Teste de Sangue",
+    "pool": "Int + Feit. (Dif. 5)",
+    "dur": "1 Noite",
+    "req": "Faca de prata + acônito (wolfsbane)",
+    "page": "p. 280",
+    "sys": "Barreira circular no chão contra a entrada de lobisomens."
+  },
+  {
+    "discId": "rituais",
+    "disc": "Rituais",
+    "lvl": 5,
+    "name": "Fuga para o Santuário Verdadeiro",
+    "en": "Escape to True Sanctuary",
+    "owners": [],
+    "cost": "12 Testes de Sangue (3 noites prep.)",
+    "pool": "Int + Feit. (Dif. 6 por viagem)",
+    "dur": "Permanente (1 par de círculos)",
+    "req": "2 círculos carbonizados de ~1 m",
+    "page": "p. 280–281",
+    "sys": "Prepara 1 círculo de saída e 1 de chegada fixos no chão; com 1 turno de concentração, teletransporta-se instantaneamente (+1 pessoa/objeto)."
+  },
+  {
+    "discId": "rituais",
+    "disc": "Rituais",
+    "lvl": 5,
+    "name": "Coração de Pedra",
+    "en": "Heart of Stone",
+    "owners": [],
+    "cost": "1 Teste de Sangue",
+    "pool": "Frenesi Dif. 3 + Int + Feit. (Dif. 6)",
+    "dur": "Indefinido",
+    "req": "Laje de pedra + vela ensanguentada",
+    "page": "p. 281",
+    "sys": "Transforma o coração em pedra (imune a estacas), mas impõe desapego frio: -3 dados em Testes de Remorso e Sociais ativos (exceto Intimidação/Dominação), perde Presença e ganha +3d para resistir a ela."
+  },
+  {
+    "discId": "rituais",
+    "disc": "Rituais",
+    "lvl": 5,
+    "name": "Estaca da Dissolução Tardia",
+    "en": "Shaft of Belated Dissolution",
+    "owners": [],
+    "cost": "2+ Testes de Sangue (5h rito)",
+    "pool": "Int + Feit. (Dif. 6)",
+    "dur": "Até destruir o alvo",
+    "req": "Estaca de sorveira com runas",
+    "page": "p. 281–282",
+    "sys": "Arma dá +3 dados para estacar: margem 5+ reduz o alvo a pó em 1 turno; se errar o coração, a ponta quebra e migra pelo corpo até causar Morte Final (cirurgia Dif. 6 em 4h ou amputação)."
+  },
+  {
+    "discId": "rituais",
+    "disc": "Rituais",
+    "lvl": 5,
+    "name": "Círculo de Proteção contra Cainitas",
+    "en": "Warding Circle Against Cainites",
+    "owners": [],
+    "cost": "1 Teste de Sangue",
+    "pool": "Int + Feit. (Dif. 6)",
+    "dur": "1 Noite",
+    "req": "Varinha de sorveira + cinzas vivas",
+    "page": "p. 282",
+    "sys": "Barreira circular que impede a passagem de outros vampiros."
+  },
+  {
+    "discId": "alquimia",
+    "disc": "Alquimia SF",
+    "lvl": 1,
+    "name": "Alcance Distante",
+    "en": "Far Reach",
+    "owners": [],
+    "cost": "1 Teste de Sangue (ativação)",
+    "pool": "Det + Alquimia vs. For + Atl.",
+    "dur": "1 Turno (ou segurado)",
+    "req": "Ressonância Colérica + náilon/ímã",
+    "page": "p. 284–285",
+    "sys": "Telecinese até a linha de visão (máx. 100 kg): ergue, puxa ou empurra objetos/alvos (lutar à distância sofre -2d e dá máx. 1 Superficial)."
+  },
+  {
+    "discId": "alquimia",
+    "disc": "Alquimia SF",
+    "lvl": 1,
+    "name": "Névoa",
+    "en": "Haze",
+    "owners": [],
+    "cost": "1+ Testes de Sangue",
+    "pool": "—",
+    "dur": "1 Cena / encerrar",
+    "req": "Ressonância Fleumática + fumaça/gelo seco",
+    "page": "p. 285",
+    "sys": "Nuvem de vapor segue o alquimista impondo -2 dados para identificá-lo ou acertá-lo à distância (+1 Teste de Sangue cobre grupo de até 5 pessoas)."
+  },
+  {
+    "discId": "alquimia",
+    "disc": "Alquimia SF",
+    "lvl": 1,
+    "name": "Profano Hieros Gamos",
+    "en": "Profane Hieros Gamos",
+    "owners": [],
+    "cost": "Destilação + sono diurno",
+    "pool": "Rac + Alquimia (Dif. 2)",
+    "dur": "Permanente (até refazer)",
+    "req": "Sangue de 5 doadores c/ gênero desejado",
+    "page": "p. 285",
+    "sys": "Permite ao Sangue-Fraco reconfigurar o próprio corpo imutável para alinhar sexo biológico e aparência corporal desejada durante o sono diurno."
+  },
+  {
+    "discId": "alquimia",
+    "disc": "Alquimia SF",
+    "lvl": 2,
+    "name": "Envolver",
+    "en": "Envelop",
+    "owners": [],
+    "cost": "1 Teste de Sangue",
+    "pool": "Rac + Alquimia vs. Vig + Sobr.",
+    "dur": "1 Cena / encerrar",
+    "req": "Melancólica + Fleumática + clorato/gás",
+    "page": "p. 285–286",
+    "sys": "Névoa densa envolve 1 alvo cegando-o (-3 dados de visão e ataque à distância); vitória contínua pode sufocar mortais (imobiliza sem ação até perder a névoa)."
+  },
+  {
+    "discId": "alquimia",
+    "disc": "Alquimia SF",
+    "lvl": 2,
+    "name": "Falsificar Disciplina (Nv. 1)",
+    "en": "Counterfeit Discipline Lv. 1",
+    "owners": [],
+    "cost": "1 Teste de Sangue (+ Vitae clã p/ Fixatio)",
+    "pool": "Conforme o poder simulado",
+    "dur": "Conforme poder",
+    "req": "Ressonância compatível",
+    "page": "p. 285",
+    "sys": "Permite destilar e usar qualquer poder de Nível 1 de outra Disciplina (inclui Feitiçaria que afete o sangue do usuário; exclui Rituais)."
+  },
+  {
+    "discId": "alquimia",
+    "disc": "Alquimia SF",
+    "lvl": 3,
+    "name": "Desfracionar",
+    "en": "Defractionate",
+    "owners": [],
+    "cost": "1 Teste de Sangue p/ frasco",
+    "pool": "Det + Alquimia (destilação)",
+    "dur": "Elixir permanente até uso",
+    "req": "Sanguínea + Melancólica + O- + espinafre/café",
+    "page": "p. 286",
+    "sys": "Elixir que restaura bolsas de sangue fracionado de banco hospitalar para nutrir vampiros sem o mérito Estômago de Ferro."
+  },
+  {
+    "discId": "alquimia",
+    "disc": "Alquimia SF",
+    "lvl": 3,
+    "name": "Falsificar Disciplina (Nv. 2)",
+    "en": "Counterfeit Discipline Lv. 2",
+    "owners": [],
+    "cost": "1 Teste de Sangue (+ Vitae clã)",
+    "pool": "Conforme o poder simulado",
+    "dur": "Conforme poder",
+    "req": "1 noite destilando + Ressonância",
+    "page": "p. 286",
+    "sys": "Destila e falsifica poderes de até Nível 2 de outras Disciplinas (substituindo o nível da Disciplina pelo de Alquimia quando necessário)."
+  },
+  {
+    "discId": "alquimia",
+    "disc": "Alquimia SF",
+    "lvl": 4,
+    "name": "Impulso Aéreo",
+    "en": "Airborne Momentum",
+    "owners": [],
+    "cost": "1 Teste de Sangue",
+    "pool": "For + Alquimia vs. For + Atl.",
+    "dur": "1 Cena",
+    "req": "Colérica + Sanguínea + champanhe/pena",
+    "page": "p. 287",
+    "sys": "Permite ao alquimista (apenas ele) voar ou planar em velocidade de corrida; carregar peso humano cai para ritmo de caminhada."
+  },
+  {
+    "discId": "alquimia",
+    "disc": "Alquimia SF",
+    "lvl": 4,
+    "name": "Falsificar Disciplina (Nv. 3)",
+    "en": "Counterfeit Discipline Lv. 3",
+    "owners": [],
+    "cost": "1 Teste de Sangue (+ gota Vitae clã)",
+    "pool": "Conforme o poder simulado",
+    "dur": "Conforme poder",
+    "req": "1+ dia + gota de Vitae de clã compatível",
+    "page": "p. 286–287",
+    "sys": "Destila fórmulas para emular poderes Nível 3 de outras Disciplinas (exige uma gota de Vitae de vampiro com a Disciplina nativa ou de clã correspondente)."
+  },
+  {
+    "discId": "alquimia",
+    "disc": "Alquimia SF",
+    "lvl": 5,
+    "name": "Despertar o Adormecido",
+    "en": "Awaken the Sleeper",
+    "owners": [],
+    "cost": "Destilação (3 anos estudo, 3 noites)",
+    "pool": "Int/Det + Alquimia",
+    "dur": "Uso único",
+    "req": "Adrenalina + cafeína/anfetamina + Vitae",
+    "page": "p. 287",
+    "sys": "Elixir misturado a sangue humano que desperta vampiro em Torpor cuja Potência do Sangue seja ≤ (sucessos da destilação − 2)."
+  },
+  {
+    "discId": "alquimia",
+    "disc": "Alquimia SF",
+    "lvl": 5,
+    "name": "Falsificar Disciplina (Nv. 4)",
+    "en": "Counterfeit Discipline Lv. 4",
+    "owners": [],
+    "cost": "1 Teste de Sangue (+ gota Vitae clã)",
+    "pool": "Conforme o poder simulado",
+    "dur": "Conforme poder",
+    "req": "3 noites + Vitae de clã compatível",
+    "page": "p. 287",
+    "sys": "Ápice alquímico capaz de falsificar até poderes de Nível 4 de outras Disciplinas, requerendo Vitae de portador ou clã nativo e Ressonância exata."
+  }
+];
+
+  /* ===== ESTADO ===== */
+  let state = {
+    tab: 'regras',
+    bp: 1,
+    predator: 'alleycat',
+    ground: 2,
+    mods: [],
+    arch: 'mortal',
+    disc: 'all',
+    lvl: 0,
+    owner: 'all',
+    search: '',
+    focusMode: false,
+    currentPrey: null,
+    currentNpc: null,
+    savedNpcs: []
+  };
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const p = JSON.parse(raw);
+        if (p && typeof p === 'object') {
+          state = {
+            ...state,
+            ...p,
+            mods: Array.isArray(p.mods) ? p.mods : [],
+            savedNpcs: Array.isArray(p.savedNpcs) ? p.savedNpcs : []
+          };
+        }
+      }
+    } catch (_) {}
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        tab: state.tab,
+        bp: state.bp,
+        predator: state.predator,
+        ground: state.ground,
+        mods: state.mods,
+        arch: state.arch,
+        disc: state.disc,
+        lvl: state.lvl,
+        owner: state.owner,
+        savedNpcs: state.savedNpcs
+      }));
+    } catch (_) {}
+  }
+
+  function escHtml(s) {
+    return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => el.classList.remove('show'), 2100);
+  }
+
+  function copyMd(text, label = 'Copiado p/ Alchemy Journal!') {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => showToast(label)).catch(() => fallbackCopy(text, label));
+    } else fallbackCopy(text, label);
+  }
+
+  function fallbackCopy(text, label) {
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); showToast(label); } catch (_) { showToast('Falha ao copiar'); }
+    document.body.removeChild(ta);
+  }
+
+  /* ===== RENDER: POTÊNCIA DO SANGUE ===== */
+  function renderBp() {
+    const row = BLOOD_POTENCY[state.bp] || BLOOD_POTENCY[1];
+    document.querySelectorAll('#bpSelector .bp-dot').forEach(b => b.classList.toggle('active', Number(b.dataset.bp) === state.bp));
+    document.getElementById('bpTiles').innerHTML = `
+      <div class="bp-tile"><div class="bp-k">Surto de Sangue</div><div class="bp-v">${escHtml(row.surto)}</div></div>
+      <div class="bp-tile"><div class="bp-k">Cura p/ Sangue</div><div class="bp-v">${escHtml(row.cura)}</div></div>
+      <div class="bp-tile"><div class="bp-k">Bônus Disciplina</div><div class="bp-v">${escHtml(row.disc)}</div></div>
+      <div class="bp-tile"><div class="bp-k">Rerrolar Sangue</div><div class="bp-v">${escHtml(row.reroll)}</div></div>
+      <div class="bp-tile"><div class="bp-k">Sev. da Perdição</div><div class="bp-v">${escHtml(row.sev)}</div></div>
+      <div class="bp-tile warn"><div class="bp-k">Penalidade Caça</div><div class="bp-v" style="font-size:11.5px;">${escHtml(row.pen)}</div></div>
+    `;
+  }
+
+  /* ===== RENDER: CAÇADA ===== */
+  function renderHuntControls() {
+    const predGrid = document.getElementById('predGrid');
+    predGrid.innerHTML = PREDATORS.map(p => `
+      <button type="button" class="choice-btn ${state.predator === p.id ? 'active' : ''}" data-pred="${p.id}">
+        <span class="ch-main">${escHtml(p.name)} ${p.pj ? `<span class="pj-mini">${escHtml(p.pj)}</span>` : ''}</span>
+        <span class="ch-sub">${escHtml(p.pool)}</span>
+      </button>
+    `).join('');
+    predGrid.querySelectorAll('[data-pred]').forEach(b => b.addEventListener('click', () => {
+      state.predator = b.dataset.pred;
+      saveState();
+      renderHuntControls();
+      renderPreyResult();
+    }));
+
+    document.querySelectorAll('[data-ground]').forEach(b => b.classList.toggle('active', Number(b.dataset.ground) === state.ground));
+    document.querySelectorAll('[data-hmod]').forEach(b => b.classList.toggle('active', state.mods.includes(Number(b.dataset.hmod))));
+
+    const pred = PREDATORS.find(p => p.id === state.predator) || PREDATORS[0];
+    const modSum = state.mods.reduce((a, n) => a + n, 0);
+    const finalDif = Math.max(1, state.ground + modSum);
+    document.getElementById('huntPoolLbl').textContent = `${pred.name}: ${pred.pool}`;
+    document.getElementById('huntDifNum').textContent = finalDif;
+  }
+
+  function generatePrey() {
+    const opts = PREY_POOL.filter(p => !state.currentPrey || p.title !== state.currentPrey.title);
+    state.currentPrey = opts[Math.floor(Math.random() * opts.length)];
+    renderPreyResult();
+  }
+
+  function renderPreyResult() {
+    if (!state.currentPrey) state.currentPrey = PREY_POOL[0];
+    const p = state.currentPrey;
+    const pred = PREDATORS.find(x => x.id === state.predator) || PREDATORS[0];
+    const finalDif = Math.max(1, state.ground + state.mods.reduce((a, n) => a + n, 0));
+    const adrBadge = p.adrenaline === 'pure' ? 'b-moss' : (p.adrenaline === 'contaminated' ? 'b-crimson' : 'b-amber');
+
+    const box = document.getElementById('preyResult');
+    box.innerHTML = `
+      <div class="res-head">
+        <div>
+          <div class="res-title">${escHtml(p.title)}</div>
+          <div class="res-sub">Parada sugerida: <strong>${escHtml(pred.pool)}</strong> · Dificuldade <strong>${finalDif}</strong></div>
+        </div>
+        <button type="button" class="btn btn-sm" id="btnCopyPrey">📋 Copiar MD</button>
+      </div>
+
+      <div class="badge-strip">
+        <span class="badge b-amber">Ressonância: ${escHtml(p.res)}</span>
+        <span class="badge b-slate">${escHtml(p.temp)}</span>
+        <span class="badge">Afinidade: ${escHtml(p.disc)}</span>
+        <span class="badge b-moss">Saciação: ${escHtml(p.slake)}</span>
+      </div>
+
+      <div class="info-blk l-amber">
+        <div class="info-k">👤 Perfil Humano & Tensão Moral</div>
+        <div class="info-v">${escHtml(p.humano)}</div>
+      </div>
+
+      <div class="info-blk ${p.adrenaline === 'contaminated' ? 'l-crimson' : 'l-moss'}">
+        <div class="info-k">🩸 Alerta Ventrue / Paladar Raro (Sasha)</div>
+        <div class="info-v"><span class="badge ${adrBadge}" style="margin-right:6px;">${p.adrenaline === 'pure' ? 'Adrenalina Pura' : (p.adrenaline === 'contaminated' ? 'Contaminado' : 'Sem Adrenalina')}</span>${escHtml(p.adrenalineMsg)}</div>
+      </div>
+
+      <div class="two-cols">
+        <div class="info-blk l-crimson">
+          <div class="info-k">💥 Se Crítico Bagunçado (p. 207)</div>
+          <div class="info-v">${escHtml(p.messy)}</div>
+        </div>
+        <div class="info-blk l-slate">
+          <div class="info-k">⚠️ Se Falha Bestial / Custo (pp. 121, 207)</div>
+          <div class="info-v">${escHtml(p.bestial)}</div>
+        </div>
+      </div>
+    `;
+    document.getElementById('btnCopyPrey').addEventListener('click', () => {
+      const md = [
+        `### 🩸 Presa: ${p.title}`,
+        `- **Caçada:** ${pred.name} (${pred.pool}) · **Dif. ${finalDif}**`,
+        `- **Perfil Humano:** ${p.humano}`,
+        `- **Ressonância:** ${p.res} · ${p.temp} (${p.disc}) · **Saciação:** ${p.slake}`,
+        `- **Nota Ventrue:** ${p.adrenalineMsg}`,
+        `- **Crítico Bagunçado:** ${p.messy}`,
+        `- **Falha Bestial:** ${p.bestial}`
+      ].join('\n');
+      copyMd(md, 'Presa copiada p/ Alchemy Journal!');
+    });
+  }
+
+  /* ===== RENDER: NPC IMPROVISADO ===== */
+  function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+  function generateNpc() {
+    const key = state.arch || 'mortal';
+    const a = NPC_ARCH[key] || NPC_ARCH.mortal;
+    state.currentNpc = {
+      id: 'npc_' + Date.now().toString(36),
+      arch: key,
+      archLabel: a.label,
+      name: pick(a.names),
+      trait: pick(a.traits),
+      want: pick(a.wants),
+      secret: pick(a.secrets),
+      res: pick(a.res),
+      dif: a.dif,
+      vit: a.vit,
+      fdv: a.fdv,
+      padrao: a.padrao,
+      exc: a.exc,
+      disc: a.disc
+    };
+    renderNpcResult();
+  }
+
+  function renderNpcControls() {
+    const grid = document.getElementById('archGrid');
+    grid.innerHTML = Object.entries(NPC_ARCH).map(([k, v]) => `
+      <button type="button" class="choice-btn ${state.arch === k ? 'active-amber' : ''}" data-arch="${k}">
+        <span class="ch-main">${escHtml(v.label)}</span>
+        <span class="ch-sub">Dif. ${v.dif} · Vit ${v.vit}</span>
+      </button>
+    `).join('');
+    grid.querySelectorAll('[data-arch]').forEach(b => b.addEventListener('click', () => {
+      state.arch = b.dataset.arch;
+      saveState();
+      renderNpcControls();
+      generateNpc();
+    }));
+
+    document.getElementById('savedNpcCnt').textContent = state.savedNpcs.length;
+    const list = document.getElementById('savedNpcList');
+    if (!state.savedNpcs.length) {
+      list.innerHTML = `<div style="font-size:11px;color:var(--ink-dim);padding:4px;">Nenhum NPC salvo ainda.</div>`;
+      return;
+    }
+    list.innerHTML = state.savedNpcs.map(n => `
+      <div class="saved-row">
+        <button type="button" class="saved-go" data-load-npc="${n.id}">${escHtml(n.name)} · ${escHtml(n.archLabel)}</button>
+        <button type="button" class="btn btn-sm btn-ghost" data-del-npc="${n.id}" style="padding:2px 6px;">×</button>
+      </div>
+    `).join('');
+    list.querySelectorAll('[data-load-npc]').forEach(b => b.addEventListener('click', () => {
+      const found = state.savedNpcs.find(x => x.id === b.dataset.loadNpc);
+      if (found) { state.currentNpc = { ...found }; renderNpcResult(); }
+    }));
+    list.querySelectorAll('[data-del-npc]').forEach(b => b.addEventListener('click', () => {
+      state.savedNpcs = state.savedNpcs.filter(x => x.id !== b.dataset.delNpc);
+      saveState();
+      renderNpcControls();
+    }));
+  }
+
+  function renderNpcResult() {
+    if (!state.currentNpc) generateNpc();
+    const n = state.currentNpc;
+    const box = document.getElementById('npcResult');
+    box.innerHTML = `
+      <div class="res-head">
+        <div style="flex:1 1 240px;min-width:0;">
+          <input class="edit-inp" id="npcEditName" value="${escHtml(n.name)}" style="font-size:16px;font-weight:800;margin-bottom:4px;" />
+          <div class="badge-strip">
+            <span class="badge b-amber">${escHtml(n.archLabel)}</span>
+            <span class="badge b-crimson">Dif. Geral ${n.dif}</span>
+            <span class="badge b-slate">Vit ${escHtml(n.vit)} · FdV ${escHtml(n.fdv)}</span>
+            <span class="badge b-moss">Ressonância: ${escHtml(n.res)}</span>
+          </div>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-sm btn-amber" id="btnSaveNpc">📌 Salvar na Sessão</button>
+          <button type="button" class="btn btn-sm btn-primary" id="btnCopyNpc">📋 Copiar MD p/ Alchemy</button>
+        </div>
+      </div>
+
+      <div class="info-blk l-slate">
+        <div class="info-k">👁️ Traço Visual Marcante</div>
+        <input class="edit-inp" id="npcEditTrait" value="${escHtml(n.trait)}" />
+      </div>
+
+      <div class="two-cols">
+        <div class="info-blk l-amber">
+          <div class="info-k">🎯 Quer Agora</div>
+          <input class="edit-inp" id="npcEditWant" value="${escHtml(n.want)}" />
+        </div>
+        <div class="info-blk l-crimson">
+          <div class="info-k">🗝️ Segredo / Alavanca</div>
+          <input class="edit-inp" id="npcEditSecret" value="${escHtml(n.secret)}" />
+        </div>
+      </div>
+
+      <div class="two-cols">
+        <div class="info-blk">
+          <div class="info-k">🎲 Paradas V5 (PLT-01 Enxuto)</div>
+          <div class="info-v"><strong>Padrão:</strong> ${escHtml(n.padrao)}<br/><strong>Excepcionais:</strong> ${escHtml(n.exc)}</div>
+        </div>
+        <div class="info-blk">
+          <div class="info-k">✨ Disciplinas / Equipamento</div>
+          <div class="info-v">${escHtml(n.disc)}</div>
+        </div>
+      </div>
+    `;
+
+    ['npcEditName','npcEditTrait','npcEditWant','npcEditSecret'].forEach((id, i) => {
+      const keys = ['name','trait','want','secret'];
+      document.getElementById(id).addEventListener('input', e => { n[keys[i]] = e.target.value; });
+    });
+
+    document.getElementById('btnSaveNpc').addEventListener('click', () => {
+      const idx = state.savedNpcs.findIndex(x => x.id === n.id);
+      if (idx === -1) state.savedNpcs.unshift({ ...n });
+      else state.savedNpcs[idx] = { ...n };
+      saveState();
+      renderNpcControls();
+      showToast('NPC salvo na sessão!');
+    });
+
+    document.getElementById('btnCopyNpc').addEventListener('click', () => {
+      const md = [
+        `### ${n.name} — *${n.archLabel}*`,
+        `- **Visual:** ${n.trait}`,
+        `- **Objetivo imediato:** ${n.want} · **Segredo:** ${n.secret}`,
+        `- **Blocos V5:** Dificuldade Geral **${n.dif}** · Vitalidade **${n.vit}** · Força de Vontade **${n.fdv}**`,
+        `- **Parada Padrão:** ${n.padrao} · **Excepcionais:** ${n.exc}`,
+        `- **Disciplinas/Equipamento:** ${n.disc}`,
+        `- **Ressonância:** ${n.res}`
+      ].join('\n');
+      copyMd(md, 'NPC copiado no formato PLT-01!');
+    });
+  }
+
+  /* ===== RENDER: DISCIPLINAS V5 COMPLETAS ===== */
+  function renderDiscFilters() {
+    const mesaCount = POWERS.filter(p => p.owners.length > 0).length;
+    const ownerMesaBtn = document.querySelector('#ownerChips [data-owner="mesa"]');
+    if (ownerMesaBtn) ownerMesaBtn.textContent = `🎯 Só da Mesa (${mesaCount})`;
+    const chipHost = document.getElementById('discChips');
+    const chips = [
+      `<button type="button" class="mod-chip ${state.disc==='all' && state.owner!=='mesa'?'active':''}" data-disc="all">✨ Todas (${POWERS.length})</button>`,
+      `<button type="button" class="mod-chip ${state.owner==='mesa'?'active':''}" data-disc="mesa">🎯 Só da Mesa (${mesaCount})</button>`
+    ].concat(DISCIPLINE_CATALOG.map(d => {
+      const cnt = POWERS.filter(p => p.discId === d.id).length;
+      return `<button type="button" class="mod-chip ${state.disc===d.id?'active':''}" data-disc="${d.id}">${d.icon} ${escHtml(d.name)} (${cnt})</button>`;
+    }));
+    chipHost.innerHTML = chips.join('');
+    chipHost.querySelectorAll('[data-disc]').forEach(btn => btn.addEventListener('click', () => {
+      const val = btn.dataset.disc;
+      if (val === 'mesa') {
+        state.disc = 'all';
+        state.owner = state.owner === 'mesa' ? 'all' : 'mesa';
+      } else {
+        state.disc = val;
+        if (state.owner === 'mesa') state.owner = 'all';
+      }
+      saveState();
+      syncFilterChips();
+      renderDiscOverview();
+      applyFilters();
+    }));
+  }
+
+  function syncFilterChips() {
+    document.querySelectorAll('#discChips [data-disc]').forEach(x => {
+      const active = x.dataset.disc === 'mesa' ? state.owner === 'mesa' : (x.dataset.disc === state.disc && !(x.dataset.disc === 'all' && state.owner === 'mesa'));
+      x.classList.toggle('active', active);
+    });
+    document.querySelectorAll('#lvlChips [data-lvl]').forEach(x => x.classList.toggle('active', Number(x.dataset.lvl) === state.lvl));
+    document.querySelectorAll('#ownerChips [data-owner]').forEach(x => x.classList.toggle('active', x.dataset.owner === state.owner));
+  }
+
+  function renderDiscOverview() {
+    const mount = document.getElementById('discOverviewMount');
+    const q = state.search.trim();
+    if (q || state.owner !== 'all') {
+      mount.innerHTML = '';
+      return;
+    }
+    if (state.disc === 'all') {
+      mount.innerHTML = `
+        <div class="disc-overview-grid">
+          ${DISCIPLINE_CATALOG.map(d => {
+            const cnt = POWERS.filter(p => p.discId === d.id).length;
+            return `
+              <button type="button" class="disc-ov-card" data-jump-disc="${d.id}">
+                <div class="disc-ov-top">
+                  <span>${d.icon} ${escHtml(d.name)} <span class="disc-en">${escHtml(d.en)}</span></span>
+                  <span class="rc-page">${cnt} · ${escHtml(d.pages)}</span>
+                </div>
+                <div class="disc-ov-desc">${escHtml(d.desc)}</div>
+                <div class="badge-strip">
+                  <span class="badge b-slate">${escHtml(d.type)}</span>
+                  <span class="badge b-amber">Máscara: ${escHtml(d.masquerade)}</span>
+                  <span class="badge b-crimson">Res.: ${escHtml(d.resonance)}</span>
+                </div>
+              </button>
+            `;
+          }).join('')}
+        </div>
+      `;
+      mount.querySelectorAll('[data-jump-disc]').forEach(b => b.addEventListener('click', () => {
+        state.disc = b.dataset.jumpDisc;
+        saveState();
+        syncFilterChips();
+        renderDiscOverview();
+        applyFilters();
+      }));
+      return;
+    }
+
+    const d = DISCIPLINE_CATALOG.find(x => x.id === state.disc);
+    if (!d) { mount.innerHTML = ''; return; }
+    mount.innerHTML = `
+      <div class="disc-banner">
+        <div class="disc-banner-head">
+          <div>
+            <strong style="font-size:15px;color:#f6f1e8;">${d.icon} ${escHtml(d.name)}</strong>
+            <span class="disc-en">${escHtml(d.en)} · ${escHtml(d.pages)}</span>
+          </div>
+          <div class="badge-strip">
+            <span class="badge b-slate">Tipo: ${escHtml(d.type)}</span>
+            <span class="badge b-amber">Máscara: ${escHtml(d.masquerade)}</span>
+            <span class="badge b-crimson">Ressonância: ${escHtml(d.resonance)}</span>
+            <button type="button" class="btn btn-sm" id="btnBackAllDisc">← Ver todas (12)</button>
+          </div>
+        </div>
+        <div style="font-size:12.5px;color:#ded7ca;">${escHtml(d.desc)}</div>
+        <div style="font-size:11px;color:var(--ink-muted);"><strong>Clãs associados:</strong> ${escHtml(d.clans)}</div>
+      </div>
+    `;
+    document.getElementById('btnBackAllDisc').addEventListener('click', () => {
+      state.disc = 'all';
+      saveState();
+      syncFilterChips();
+      renderDiscOverview();
+      applyFilters();
+    });
+  }
+
+  function renderDisciplines() {
+    renderDiscFilters();
+    renderDiscOverview();
+    const grid = document.getElementById('discGrid');
+    const catById = Object.fromEntries(DISCIPLINE_CATALOG.map(d => [d.id, d]));
+    grid.innerHTML = POWERS.map((p, idx) => {
+      const cat = catById[p.discId] || {};
+      const costLower = p.cost.toLowerCase();
+      const costClass = (costLower.includes('grátis') || costLower.includes('sem custo') || costLower.includes('sem fome')) ? 'b-moss' : 'b-crimson';
+      const mesaBadge = p.owners.length
+        ? `<span class="badge b-crimson">Mesa: ${escHtml(p.owners.join(', '))}</span>`
+        : '';
+      const reqBadge = p.req
+        ? `<span class="badge b-amber">${escHtml(p.req)}</span>`
+        : '';
+      const hay = [p.disc, cat.en || '', p.name, p.en, p.owners.join(' '), p.req || '', p.sys, p.pool, p.page, 'nv ' + p.lvl, 'nível ' + p.lvl].join(' ').toLowerCase();
+      return `
+        <article class="disc-card" data-idx="${idx}" data-disc="${escHtml(p.discId)}" data-lvl="${p.lvl}" data-owners="${escHtml(p.owners.join(','))}" data-hay="${escHtml(hay)}">
+          <div class="disc-head">
+            <div>
+              <div class="disc-name">${cat.icon || '✨'} ${escHtml(p.disc)} ${p.lvl} · ${escHtml(p.name)}<span class="disc-en">${escHtml(p.en)}</span></div>
+              <div class="disc-meta">
+                <span><strong>Parada:</strong> ${escHtml(p.pool)}</span>
+              </div>
+            </div>
+            <span class="rc-page">${escHtml(p.page)}</span>
+          </div>
+          <div class="badge-strip">
+            <span class="badge ${costClass}">Custo: ${escHtml(p.cost)}</span>
+            <span class="badge b-slate">Duração: ${escHtml(p.dur)}</span>
+            ${reqBadge}
+            ${mesaBadge}
+          </div>
+          <div class="disc-sys">${escHtml(p.sys)}</div>
+        </article>
+      `;
+    }).join('');
+    syncFilterChips();
+    applyFilters();
+  }
+
+  /* ===== BUSCA GLOBAL & FILTROS ===== */
+  function applyFilters() {
+    const q = state.search.trim().toLowerCase();
+    document.getElementById('btnClearSearch').classList.toggle('visible', !!q);
+
+    let ruleMatches = 0;
+    document.querySelectorAll('#rulesGrid .rule-card').forEach(c => {
+      const txt = ((c.dataset.search || '') + ' ' + c.textContent).toLowerCase();
+      const ok = !q || txt.includes(q);
+      c.classList.toggle('hidden-search', !ok);
+      if (ok) ruleMatches++;
+    });
+
+    let discMatches = 0;
+    document.querySelectorAll('#discGrid .disc-card').forEach(c => {
+      const owners = c.dataset.owners ? c.dataset.owners.split(',').filter(Boolean) : [];
+      const discOk = state.disc === 'all' || c.dataset.disc === state.disc;
+      const lvlOk = !state.lvl || Number(c.dataset.lvl) === state.lvl;
+      let ownerOk = true;
+      if (state.owner === 'mesa') ownerOk = owners.length > 0;
+      else if (state.owner === 'Duke') ownerOk = owners.includes('Duke') || owners.includes('Isabella');
+      else if (state.owner !== 'all') ownerOk = owners.includes(state.owner);
+      const qOk = !q || (c.dataset.hay || '').includes(q);
+      const ok = discOk && lvlOk && ownerOk && qOk;
+      c.classList.toggle('hidden-search', !ok);
+      if (ok) discMatches++;
+    });
+
+    const cntR = document.getElementById('cntRegras');
+    const cntD = document.getElementById('cntDisc');
+    const banner = document.getElementById('searchBanner');
+    if (q) {
+      cntR.style.display = 'inline-block'; cntR.textContent = ruleMatches;
+      cntD.style.display = 'inline-block'; cntD.textContent = discMatches;
+      banner.style.display = 'inline';
+      banner.textContent = `Busca "${state.search.trim()}": ${ruleMatches} regras · ${discMatches} poderes`;
+    } else {
+      cntR.style.display = 'none';
+      cntD.style.display = 'none';
+      banner.style.display = 'none';
+    }
+    document.getElementById('discShownLbl').textContent = `${discMatches} de ${POWERS.length} poderes exibidos`;
+  }
+
+  function setTab(tab) {
+    state.tab = ['regras','cacada','npc','disciplinas'].includes(tab) ? tab : 'regras';
+    document.querySelectorAll('.tab-btn[data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab === state.tab));
+    document.querySelectorAll('.tab-view').forEach(v => v.classList.toggle('active', v.id === 'view-' + state.tab));
+    saveState();
+  }
+
+  /* ===== BINDINGS ===== */
+  function bindEvents() {
+    document.querySelectorAll('.tab-btn[data-tab]').forEach(b => b.addEventListener('click', () => setTab(b.dataset.tab)));
+
+    document.querySelectorAll('#bpSelector .bp-dot').forEach(b => b.addEventListener('click', () => {
+      state.bp = Number(b.dataset.bp);
+      saveState();
+      renderBp();
+    }));
+
+    document.querySelectorAll('#groundRow [data-ground]').forEach(b => b.addEventListener('click', () => {
+      state.ground = Number(b.dataset.ground);
+      saveState();
+      renderHuntControls();
+      renderPreyResult();
+    }));
+
+    document.querySelectorAll('#huntMods [data-hmod]').forEach(b => b.addEventListener('click', () => {
+      const val = Number(b.dataset.hmod);
+      const idx = state.mods.indexOf(val);
+      if (idx === -1) state.mods.push(val); else state.mods.splice(idx, 1);
+      saveState();
+      renderHuntControls();
+      renderPreyResult();
+    }));
+
+    document.getElementById('btnGenPrey').addEventListener('click', generatePrey);
+    document.getElementById('btnGenNpc').addEventListener('click', generateNpc);
+    document.getElementById('btnClearNpcs').addEventListener('click', () => {
+      state.savedNpcs = [];
+      saveState();
+      renderNpcControls();
+      showToast('Lista de NPCs limpa');
+    });
+
+    document.querySelectorAll('#lvlChips [data-lvl]').forEach(b => b.addEventListener('click', () => {
+      state.lvl = Number(b.dataset.lvl);
+      saveState();
+      syncFilterChips();
+      applyFilters();
+    }));
+
+    document.querySelectorAll('#ownerChips [data-owner]').forEach(b => b.addEventListener('click', () => {
+      state.owner = b.dataset.owner;
+      if (state.owner === 'mesa') state.disc = 'all';
+      saveState();
+      syncFilterChips();
+      renderDiscOverview();
+      applyFilters();
+    }));
+
+    const searchInp = document.getElementById('inpGlobalSearch');
+    searchInp.addEventListener('input', e => {
+      state.search = e.target.value;
+      renderDiscOverview();
+      applyFilters();
+    });
+    searchInp.addEventListener('keydown', e => {
+      if (e.key === 'Enter' && state.search.trim()) {
+        if (state.tab !== 'regras' && state.tab !== 'disciplinas') {
+          const rVis = document.querySelectorAll('#rulesGrid .rule-card:not(.hidden-search)').length;
+          setTab(rVis > 0 ? 'regras' : 'disciplinas');
+        }
+      }
+    });
+    document.getElementById('btnClearSearch').addEventListener('click', () => {
+      state.search = '';
+      searchInp.value = '';
+      renderDiscOverview();
+      applyFilters();
+    });
+
+    document.getElementById('btnFocus').addEventListener('click', () => {
+      state.focusMode = !state.focusMode;
+      document.body.classList.toggle('focus-mode', state.focusMode);
+      document.getElementById('btnFocus').classList.toggle('active-tool', state.focusMode);
+    });
+
+    document.addEventListener('keydown', e => {
+      const tag = (e.target && e.target.tagName || '').toLowerCase();
+      if (e.key === '/' && tag !== 'input' && tag !== 'textarea') {
+        e.preventDefault();
+        searchInp.focus();
+        return;
+      }
+      if (tag === 'input' || tag === 'textarea' || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key === '1') setTab('regras');
+      else if (e.key === '2') setTab('cacada');
+      else if (e.key === '3') setTab('npc');
+      else if (e.key === '4') setTab('disciplinas');
+      else if (e.key.toLowerCase() === 'f') {
+        state.focusMode = !state.focusMode;
+        document.body.classList.toggle('focus-mode', state.focusMode);
+        document.getElementById('btnFocus').classList.toggle('active-tool', state.focusMode);
+      } else if (e.code === 'Space') {
+        if (state.tab === 'cacada') { e.preventDefault(); generatePrey(); }
+        else if (state.tab === 'npc') { e.preventDefault(); generateNpc(); }
+      }
+    });
+  }
+
+  loadState();
+  bindEvents();
+  setTab(state.tab);
+  renderBp();
+  renderHuntControls();
+  renderPreyResult();
+  renderNpcControls();
+  renderNpcResult();
+  renderDisciplines();
+  syncFilterChips();
+})();
+</script>
+</body>
+</html>

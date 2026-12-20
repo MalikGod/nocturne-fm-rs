@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230e0e11'/%3E%3Ccircle cx='10' cy='10' r='3.5' fill='%239e2a33'/%3E%3Ccircle cx='22' cy='12' r='3' fill='%23c8a96e'/%3E%3Ccircle cx='15' cy='23' r='3' fill='%2388a2ba'/%3E%3Cpath d='M10 10 L22 12 L15 23 Z' stroke='%23555' stroke-width='1.5' fill='none'/%3E%3C/svg%3E" />
+<title>Mapa de Relações Sandbox V5 — Auld Sanguine</title>
+<style>
+  :root {
+    --bg-canvas: #0e0e11;
+    --bg-panel: #151519;
+    --bg-card: #1b1b20;
+    --bg-input: #111115;
+    --border-hair: #27272e;
+    --border-strong: #3a3a45;
+    --ink: #e2ddd3;
+    --ink-muted: #98938a;
+    --ink-dim: #66635d;
+    --crimson: #9e2a33;
+    --crimson-soft: rgba(158, 42, 51, 0.2);
+    --sodium: #c8a96e;
+    --sodium-soft: rgba(200, 169, 110, 0.14);
+    --slate: #7c97b0;
+    --moss: #7a9c82;
+    --font-ui: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    --radius-sm: 4px;
+    --radius-md: 6px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%; background: var(--bg-canvas); color: var(--ink);
+    font-family: var(--font-ui); font-size: 13px; line-height: 1.4;
+    -webkit-font-smoothing: antialiased; overflow: hidden;
+  }
+  * { scrollbar-width: thin; scrollbar-color: #2b2b34 #111115; }
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: #111115; }
+  ::-webkit-scrollbar-thumb { background: #2b2b34; border-radius: 3px; }
+  .ico { width: 14px; height: 14px; stroke: currentColor; stroke-width: 1.8; fill: none; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+  .ico-sm { width: 12px; height: 12px; }
+
+  /* ===== TOPBAR ===== */
+  .topbar {
+    height: 46px; padding: 0 12px;
+    background: var(--bg-panel); border-bottom: 1px solid var(--border-hair);
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .brand { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .brand-mark { width: 8px; height: 8px; border-radius: 2px; background: var(--crimson); box-shadow: 0 0 0 2px rgba(158,42,51,0.3); }
+  .brand-title { font-weight: 700; font-size: 13px; letter-spacing: 0.04em; text-transform: uppercase; }
+  .brand-pill { font-family: var(--font-mono); font-size: 10px; color: var(--ink-muted); background: var(--bg-card); border: 1px solid var(--border-hair); padding: 1px 6px; border-radius: 3px; }
+
+  .mode-switch {
+    display: inline-flex; background: var(--bg-input); border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md); padding: 2px; gap: 2px;
+  }
+  .mode-btn {
+    border: none; background: transparent; color: var(--ink-muted);
+    font-size: 11.5px; font-weight: 600; padding: 4px 10px; border-radius: 4px;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+    transition: all 0.14s ease;
+  }
+  .mode-btn.active-narr { background: var(--crimson); color: #f6f2eb; }
+  .mode-btn.active-play { background: #2c4a6b; color: #eef3f8; }
+
+  .actions-bar { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    padding: 5px 9px; border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong); background: var(--bg-card); color: var(--ink);
+    font-size: 11.5px; font-weight: 600; cursor: pointer; white-space: nowrap;
+  }
+  .btn:hover { background: #24242b; border-color: #4f4f5e; }
+  .btn-primary { background: var(--crimson); border-color: #b4343f; color: #f7f3ec; }
+  .btn-primary:hover { background: #b1313c; }
+  .btn-sm { padding: 4px 7px; font-size: 11px; }
+  .btn-ghost { background: transparent; border-color: var(--border-hair); color: var(--ink-muted); }
+  .btn-ghost:hover { color: var(--ink); border-color: var(--border-strong); }
+  .btn.active-tool { background: var(--sodium-soft); border-color: var(--sodium); color: #efe3c8; }
+
+  /* ===== WORKSPACE ===== */
+  .workspace { display: grid; grid-template-columns: 360px 1fr; height: calc(100vh - 46px); }
+  body.clean-mode .topbar, body.clean-mode .sidebar { display: none; }
+  body.clean-mode .workspace { grid-template-columns: 1fr; height: 100vh; }
+  .exit-clean { display: none; position: fixed; top: 12px; right: 14px; z-index: 40; }
+  body.clean-mode .exit-clean { display: inline-flex; }
+
+  /* ===== SIDEBAR (ADHD-FRIENDLY) ===== */
+  .sidebar {
+    background: var(--bg-panel); border-right: 1px solid var(--border-hair);
+    overflow-y: auto; padding: 11px 12px 24px; display: flex; flex-direction: column; gap: 9px;
+  }
+  .quick-bar { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .help-pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 4px 8px; border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong); background: var(--bg-card); color: var(--sodium);
+    font-size: 11px; font-weight: 600; cursor: pointer;
+  }
+  .tutorial-drawer {
+    display: none; background: #141418; border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md); padding: 9px 10px; font-size: 11.5px; color: #c7c1b6;
+  }
+  .tutorial-drawer.open { display: block; }
+  .cheat-chips { display: flex; flex-wrap: wrap; gap: 4px; margin: 5px 0 6px; }
+  .kbd-chip {
+    font-family: var(--font-mono); font-size: 10px; padding: 2px 6px;
+    background: var(--bg-input); border: 1px solid var(--border-strong); border-radius: 3px; color: #dfd8ca;
+  }
+
+  .card {
+    background: var(--bg-card); border: 1px solid var(--border-hair); border-radius: var(--radius-md);
+    padding: 9px 10px;
+  }
+  .card-title {
+    font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em;
+    color: var(--ink-muted); margin-bottom: 7px; display: flex; align-items: center; justify-content: space-between;
+  }
+  .chip-grid { display: flex; flex-wrap: wrap; gap: 5px; }
+  .add-chip {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 4px 8px; border-radius: var(--radius-sm);
+    background: var(--bg-input); border: 1px solid var(--border-strong);
+    color: var(--ink); font-size: 11px; font-weight: 600; cursor: pointer;
+  }
+  .add-chip:hover { border-color: var(--crimson); background: var(--crimson-soft); }
+  .cat-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+
+  .inp-wrap {
+    display: flex; align-items: center; gap: 6px;
+    background: var(--bg-input); border: 1px solid var(--border-hair);
+    border-radius: var(--radius-sm); padding: 0 7px; margin-bottom: 6px;
+  }
+  .inp-wrap:focus-within { border-color: var(--crimson); }
+  .inp-wrap input, .inp-wrap select {
+    width: 100%; border: none; background: transparent; color: var(--ink);
+    font-family: var(--font-ui); font-size: 12px; padding: 6px 0; outline: none;
+  }
+  .inp-wrap select option { background: #16161b; color: var(--ink); }
+  .clean-area {
+    width: 100%; background: var(--bg-input); border: 1px solid var(--border-hair);
+    border-radius: var(--radius-sm); color: var(--ink); font-family: var(--font-ui);
+    font-size: 12px; padding: 6px 8px; resize: vertical; outline: none; margin-bottom: 6px;
+  }
+  .clean-area:focus { border-color: var(--crimson); }
+  .secret-area { border-color: rgba(158, 42, 51, 0.5); background: rgba(158, 42, 51, 0.08); }
+
+  .toggle-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 6px 8px; border-radius: var(--radius-sm);
+    background: var(--bg-input); border: 1px solid var(--border-hair);
+    cursor: pointer; font-size: 11.5px; font-weight: 600; margin-bottom: 6px;
+  }
+  .toggle-row.secret-on { border-color: var(--crimson); background: var(--crimson-soft); color: #f2d5d8; }
+  .toggle-row input { display: none; }
+  .pill-sw {
+    width: 30px; height: 16px; border-radius: 99px; background: #2a2a33;
+    position: relative; transition: background 0.14s;
+  }
+  .pill-sw::after {
+    content: ""; position: absolute; top: 2px; left: 2px; width: 12px; height: 12px;
+    border-radius: 50%; background: #c5bfb5; transition: transform 0.14s;
+  }
+  .toggle-row input:checked + .pill-sw { background: var(--crimson); }
+  .toggle-row input:checked + .pill-sw::after { transform: translateX(14px); background: #fff; }
+
+  .edge-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    padding: 5px 7px; border-radius: var(--radius-sm);
+    background: var(--bg-input); border: 1px solid var(--border-hair);
+    font-size: 11.5px; margin-bottom: 4px; cursor: pointer;
+  }
+  .edge-row:hover, .edge-row.selected { border-color: var(--sodium); }
+  .edge-badge { font-family: var(--font-mono); font-size: 9.5px; padding: 1px 5px; border-radius: 2px; text-transform: uppercase; }
+
+  /* ===== BOARD STAGE ===== */
+  .stage {
+    position: relative; overflow: hidden;
+    background: radial-gradient(circle at 50% 45%, #16161c 0%, #0b0b0e 100%);
+  }
+  .stage-grid {
+    position: absolute; inset: 0; pointer-events: none;
+    background-image: radial-gradient(rgba(255,255,255,0.055) 1px, transparent 0);
+    background-size: 26px 26px;
+  }
+  .stage-hud-top {
+    position: absolute; top: 10px; left: 14px; right: 14px; z-index: 10;
+    display: flex; justify-content: space-between; align-items: center; pointer-events: none;
+  }
+  .hud-pill {
+    pointer-events: auto; background: rgba(17,17,21,0.88); border: 1px solid var(--border-strong);
+    padding: 4px 10px; border-radius: var(--radius-sm);
+    font-family: var(--font-mono); font-size: 10.5px; color: var(--ink-muted);
+    display: inline-flex; align-items: center; gap: 7px;
+  }
+  .hud-pill.player-safe { border-color: #3f6a96; color: #b8d2eb; }
+  .hud-pill.connect-on { border-color: var(--sodium); color: var(--sodium); }
+
+  .legend-bar {
+    position: absolute; bottom: 10px; left: 14px; z-index: 10;
+    background: rgba(17,17,21,0.88); border: 1px solid var(--border-hair);
+    padding: 5px 10px; border-radius: var(--radius-sm);
+    display: flex; flex-wrap: wrap; gap: 10px; font-family: var(--font-mono); font-size: 10px; color: var(--ink-muted);
+  }
+  .leg-item { display: inline-flex; align-items: center; gap: 5px; }
+  .leg-line { width: 16px; height: 2px; display: inline-block; }
+
+  svg#graphSvg { width: 100%; height: 100%; display: block; cursor: grab; user-select: none; }
+  svg#graphSvg:active { cursor: grabbing; }
+  .g-node { cursor: pointer; }
+  .g-node.dragging { cursor: grabbing; }
+  .g-edge { cursor: pointer; }
+
+  .toast {
+    position: fixed; bottom: 16px; right: 18px; z-index: 50;
+    background: #1b1b21; border: 1px solid var(--crimson); color: var(--ink);
+    padding: 7px 12px; border-radius: var(--radius-sm); font-size: 11.5px;
+    opacity: 0; transform: translateY(8px); transition: all 0.2s; pointer-events: none;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+</style>
+  <link rel="stylesheet" href="nocturne-theme.css" />
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark"></div>
+    <span class="brand-title">Mapa Sandbox V5</span>
+    <span class="brand-pill">Auld Sanguine</span>
+  </div>
+
+  <div class="mode-switch" role="group" aria-label="Modo de exibição">
+    <button type="button" class="mode-btn active-narr" id="btnModeNarr" title="Exibe nós ocultos, trilhas secretas e notas do Narrador">
+      <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+      Modo Narrador
+    </button>
+    <button type="button" class="mode-btn" id="btnModePlay" title="Oculta tudo o que for secreto para compartilhar tela com jogadores">
+      <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+      Modo Jogadores
+    </button>
+  </div>
+
+  <div class="actions-bar">
+    <button type="button" class="btn" id="btnConnectMode" title="Clique em 2 nós no quadro para criar uma ligação">
+      <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+      Conectar
+    </button>
+    <button type="button" class="btn" id="btnAutoFit" title="Centralizar mapa na tela">Enquadrar</button>
+    <button type="button" class="btn" id="btnExportJson" title="Exportar backup JSON do mapa">JSON</button>
+    <label class="btn btn-ghost" for="inpImportJson" style="cursor:pointer;" title="Importar backup JSON">
+      Importar
+      <input type="file" id="inpImportJson" accept=".json,application/json" style="display:none;" />
+    </label>
+    <button type="button" class="btn" id="btnCleanMode" title="Tela cheia limpa para exibir aos jogadores (Esc sai)">Tela Limpa</button>
+    <button type="button" class="btn btn-primary" id="btnDownloadPng" title="Baixar imagem PNG 2x (respeita Modo Narrador/Jogadores)">PNG</button>
+  </div>
+</header>
+
+<button type="button" class="btn exit-clean" id="btnExitClean">Sair da Tela Limpa (Esc)</button>
+
+<main class="workspace">
+  <aside class="sidebar">
+    <div class="quick-bar">
+      <button type="button" class="help-pill" id="btnHelp">
+        <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        Guia Rápido ▾
+      </button>
+      <button type="button" class="btn btn-sm btn-ghost" id="btnResetMap" title="Voltar ao estado limpo (3 PJs + 3 Pedras de Toque)">Resetar Coterie</button>
+    </div>
+
+    <section class="tutorial-drawer" id="helpDrawer">
+      <strong style="color:#f0e9dc;">Mapa Anti-Railroad (V5)</strong>
+      <div class="cheat-chips">
+        <span class="kbd-chip">Arraste nós</span>
+        <span class="kbd-chip">Conectar = 2 cliques</span>
+        <span class="kbd-chip">Oculto = só Narrador</span>
+        <span class="kbd-chip">Auto-salvo local</span>
+      </div>
+      <div>Começa apenas com a Coterie e suas 3 Pedras de Toque. Adicione NPCs, Boons, Radar SI ou Rastros do Sabá <em>somente</em> quando entrarem em cena. Alterne para <strong>Modo Jogadores</strong> antes de compartilhar a tela.</div>
+    </section>
+
+    <!-- ADICIONAR NÓS LIVRES -->
+    <section class="card">
+      <div class="card-title"><span>+ Adicionar Nó Livre</span><span style="font-family:var(--font-mono);font-size:10px;" id="nodeCountLbl">6 nós</span></div>
+      <div class="chip-grid" id="addCatChips"></div>
+    </section>
+
+    <!-- INSERÇÃO RÁPIDA OPCIONAL (AULD SANGUINE) -->
+    <section class="card">
+      <div class="card-title"><span>⚡ Figuras da Noite (Opcional)</span></div>
+      <div class="chip-grid" id="quickNpcChips"></div>
+    </section>
+
+    <!-- INSPETOR DO ELEMENTO SELECIONADO -->
+    <section class="card" id="inspectorCard"></section>
+  </aside>
+
+  <section class="stage">
+    <div class="stage-grid"></div>
+    <div class="stage-hud-top">
+      <div class="hud-pill" id="hudModePill">MODO NARRADOR · SEGREDO VISÍVEL</div>
+      <div class="hud-pill" id="hudConnectPill" style="display:none;">MODO CONECTAR: clique no 1º nó</div>
+    </div>
+
+    <svg id="graphSvg" viewBox="0 0 980 640" preserveAspectRatio="xMidYMid meet">
+      <g id="viewportG">
+        <g id="edgesLayer"></g>
+        <g id="nodesLayer"></g>
+      </g>
+    </svg>
+
+    <div class="legend-bar" id="legendBar"></div>
+  </section>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  const STORAGE_KEY = 'mapa_relacoes_v5_state';
+
+  const CATEGORIES = {
+    pj:      { label: 'PJ / Coterie',            color: '#9e2a33', fill: '#261417' },
+    pilar:   { label: 'Mortal / Pedra de Toque', color: '#c8a96e', fill: '#231e15' },
+    faccao:  { label: 'Facção / Corte',          color: '#7c97b0', fill: '#151c24' },
+    local:   { label: 'Local / Pista',           color: '#7a9c82', fill: '#141f18' },
+    ameaca:  { label: 'Ameaça / SI',             color: '#c45c47', fill: '#261714' }
+  };
+
+  const EDGE_TYPES = {
+    pilar:      { label: 'Pedra de Toque', color: '#c8a96e', dash: '' },
+    boon:       { label: 'Boon',           color: '#ded8cc', dash: '' },
+    alianca:    { label: 'Aliança',        color: '#7c97b0', dash: '' },
+    rivalidade: { label: 'Rivalidade',     color: '#b53a44', dash: '6,4' },
+    suspeita:   { label: 'Suspeita',       color: '#b89456', dash: '2,4' },
+    si:         { label: 'Radar SI',       color: '#d45d42', dash: '8,3,2,3' },
+    saba:       { label: 'Rastro Sabá',    color: '#9c7838', dash: '3,3' }
+  };
+
+  const QUICK_NPCS = [
+    { name: 'Isabella (Bruja)', tag: 'Mortal · Streamer', cat: 'pilar', secret: false, pub: 'Host de live ocultista ameaçada por mensagens anônimas.', priv: 'Risco de exposição "Bella" no radar da Segunda Inquisição (WLD-04).' },
+    { name: 'Duke', tag: 'Membro · Contato', cat: 'faccao', secret: false, pub: 'Contato local ligado à noite.', priv: 'Cobra favores sem revelar quem financia seus olhos.' },
+    { name: 'Moses Gardner', tag: 'Caçador · Farm Team', cat: 'ameaca', secret: true, pub: 'Observador persistente de jaqueta.', priv: 'Caçador amador/Farm Team em campo (WLD-04). Usa UVC e folclore misto.' },
+    { name: 'Galpão 17', tag: 'Local · Setor Industrial', cat: 'local', secret: false, pub: 'Galpão alugado em espécie antes da virada.', priv: 'Armadilha / ponto de convergência. Câmera CAM-04 tem lacuna de 40s.' },
+    { name: 'Sombra SI', tag: 'FIRSTLIGHT / Célula', cat: 'ameaca', secret: true, pub: 'Vigilância não identificada.', priv: 'Análise térmica e monitoramento de "blankbodies" (WLD-04).' },
+    { name: 'Rastro Sabá', tag: 'Batedor · 40s (Eerie)', cat: 'ameaca', secret: true, pub: 'Corvos imóveis e silêncio anômalo.', priv: 'NUNCA mostrar em quadro; opera apenas como presença/ausência (WLD-03).' }
+  ];
+
+  function createInitialState() {
+    return {
+      mode: 'narrator', // 'narrator' | 'player'
+      selectedType: 'node', // 'node' | 'edge' | null
+      selectedId: 'pj_nate',
+      connectFrom: null,
+      connectMode: false,
+      pan: { x: 0, y: 0, scale: 1 },
+      nodes: [
+        { id: 'pj_nate',  name: 'Nate Dempsey',  tag: 'Brujah · Predador Óbvio 2', cat: 'pj', x: 240, y: 195, secret: false, pub: 'Membro da coterie.', priv: 'Defeito Predador Óbvio (2): atenção mortal/policial sobe rápido.' },
+        { id: 'pj_kacey', name: 'Kacey Baxter',  tag: 'Malkaviano · Bloqueio Folclórico 1', cat: 'pj', x: 490, y: 155, secret: false, pub: 'Membro da coterie.', priv: 'Defeito Bloqueio Folclórico (1): vulnerável a símbolos/folclore.' },
+        { id: 'pj_sasha', name: 'Sasha Morozov', tag: 'Ventrue · Straightedge / Adrenalina', cat: 'pj', x: 740, y: 195, secret: false, pub: 'Membro da coterie.', priv: 'Restrição alimentar de adrenalina; postura straightedge.' },
+        { id: 'pil_nikki',   name: 'Nikki Meza',     tag: 'Pedra de Toque de Nate',   cat: 'pilar', x: 240, y: 425, secret: false, pub: 'Âncora humana de Nate Dempsey.', priv: 'Vulnerabilidade de Humanidade caso exposta.' },
+        { id: 'pil_melinda', name: 'Melinda Baxter', tag: 'Pedra de Toque de Kacey',  cat: 'pilar', x: 490, y: 445, secret: false, pub: 'Âncora humana de Kacey Baxter.', priv: 'Procura notícias de Kacey na Zona Oeste.' },
+        { id: 'pil_nails',   name: 'Nails',          tag: 'Pedra de Toque de Sasha',  cat: 'pilar', x: 740, y: 425, secret: false, pub: 'Âncora humana de Sasha Morozov.', priv: 'Mantém Sasha ancorado à rotina mortal.' }
+      ],
+      edges: [
+        { id: 'e_1', from: 'pj_nate',  to: 'pil_nikki',   type: 'pilar', label: 'Pedra de Toque', secret: false },
+        { id: 'e_2', from: 'pj_kacey', to: 'pil_melinda', type: 'pilar', label: 'Pedra de Toque', secret: false },
+        { id: 'e_3', from: 'pj_sasha', to: 'pil_nails',   type: 'pilar', label: 'Pedra de Toque', secret: false }
+      ]
+    };
+  }
+
+  let state = loadState();
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return createInitialState();
+      const p = JSON.parse(raw);
+      if (Array.isArray(p.nodes) && Array.isArray(p.edges)) {
+        return Object.assign(createInitialState(), p, { connectMode: false, connectFrom: null });
+      }
+    } catch (_) {}
+    return createInitialState();
+  }
+  function persist() {
+    try {
+      const save = { mode: state.mode, nodes: state.nodes, edges: state.edges, pan: state.pan };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(save));
+    } catch (_) {}
+  }
+
+  function escHtml(s) { return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+  function showToast(msg) {
+    const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show');
+    clearTimeout(showToast._t); showToast._t = setTimeout(() => t.classList.remove('show'), 2300);
+  }
+
+  function visibleNodes() {
+    return state.mode === 'player' ? state.nodes.filter(n => !n.secret) : state.nodes;
+  }
+  function visibleEdges() {
+    const ids = new Set(visibleNodes().map(n => n.id));
+    return state.edges.filter(e => ids.has(e.from) && ids.has(e.to) && (state.mode === 'narrator' || !e.secret));
+  }
+
+  /* ===== RENDER CHIPS & LEGEND ===== */
+  function renderStaticControls() {
+    const catWrap = document.getElementById('addCatChips');
+    catWrap.innerHTML = Object.entries(CATEGORIES).map(([k, v]) => `
+      <button type="button" class="add-chip" data-add-cat="${k}">
+        <span class="cat-dot" style="background:${v.color}"></span>${escHtml(v.label)}
+      </button>`).join('');
+    catWrap.querySelectorAll('[data-add-cat]').forEach(btn => btn.addEventListener('click', () => {
+      const cat = btn.dataset.addCat;
+      const id = 'n_' + Date.now();
+      const idx = state.nodes.length;
+      const node = {
+        id, name: 'Novo ' + CATEGORIES[cat].label.split(' ')[0], tag: CATEGORIES[cat].label,
+        cat, x: 220 + (idx * 65) % 540, y: 295 + ((idx % 3) - 1) * 65,
+        secret: cat === 'ameaca', pub: '', priv: ''
+      };
+      state.nodes.push(node);
+      state.selectedType = 'node'; state.selectedId = id;
+      persist(); renderAll(); showToast('Nó adicionado ao quadro');
+    }));
+
+    const npcWrap = document.getElementById('quickNpcChips');
+    npcWrap.innerHTML = QUICK_NPCS.map((n, i) => `
+      <button type="button" class="add-chip" data-add-npc="${i}" title="${n.secret?'Entra oculto (só Narrador)':'Entra visível'}">
+        <span class="cat-dot" style="background:${CATEGORIES[n.cat].color}"></span>${escHtml(n.name.split(' ')[0])}
+      </button>`).join('');
+    npcWrap.querySelectorAll('[data-add-npc]').forEach(btn => btn.addEventListener('click', () => {
+      const tpl = QUICK_NPCS[Number(btn.dataset.addNpc)];
+      const existing = state.nodes.find(n => n.name === tpl.name);
+      if (existing) { state.selectedType = 'node'; state.selectedId = existing.id; renderAll(); showToast('Já está no mapa — selecionado'); return; }
+      const id = 'npc_' + Date.now();
+      state.nodes.push({ id, name: tpl.name, tag: tpl.tag, cat: tpl.cat, x: 490 + (Math.random() - 0.5) * 260, y: 310 + (Math.random() - 0.5) * 140, secret: tpl.secret, pub: tpl.pub, priv: tpl.priv });
+      state.selectedType = 'node'; state.selectedId = id;
+      persist(); renderAll(); showToast(`Inserido: ${tpl.name}`);
+    }));
+
+    document.getElementById('legendBar').innerHTML = Object.values(EDGE_TYPES).map(t => `
+      <span class="leg-item"><span class="leg-line" style="border-top:2px ${t.dash?'dashed':'solid'} ${t.color};"></span>${escHtml(t.label)}</span>`).join('');
+  }
+
+  /* ===== INSPECTOR ===== */
+  function renderInspector() {
+    const box = document.getElementById('inspectorCard');
+    const visN = visibleNodes(), visE = visibleEdges();
+    document.getElementById('nodeCountLbl').textContent = `${visN.length} nós · ${visE.length} laços`;
+
+    if (state.selectedType === 'node') {
+      const n = visN.find(x => x.id === state.selectedId);
+      if (!n) { box.innerHTML = `<div class="card-title"><span>Inspetor</span></div><div style="font-size:11.5px;color:var(--ink-dim);">Clique em um nó ou linha no quadro para editar.</div>`; return; }
+      const relEdges = visE.filter(e => e.from === n.id || e.to === n.id);
+      box.innerHTML = `
+        <div class="card-title">
+          <span>Editando Nó</span>
+          <button type="button" class="btn btn-sm btn-ghost" id="btnDelNode" style="color:#d67b82;">Excluir</button>
+        </div>
+        <div class="inp-wrap"><input type="text" id="in_name" value="${escHtml(n.name)}" placeholder="Nome" /></div>
+        <div class="inp-wrap"><input type="text" id="in_tag" value="${escHtml(n.tag)}" placeholder="Clã / Papel / Defeito" /></div>
+        <div class="inp-wrap">
+          <select id="in_cat">
+            ${Object.entries(CATEGORIES).map(([k,v]) => `<option value="${k}" ${n.cat===k?'selected':''}>${escHtml(v.label)}</option>`).join('')}
+          </select>
+        </div>
+        <textarea class="clean-area" id="in_pub" rows="2" placeholder="Nota visível aos jogadores...">${escHtml(n.pub)}</textarea>
+        ${state.mode === 'narrator' ? `
+          <textarea class="clean-area secret-area" id="in_priv" rows="2" placeholder="Segredo / Nota privada do Narrador...">${escHtml(n.priv)}</textarea>
+          <label class="toggle-row ${n.secret?'secret-on':''}">
+            <span>Oculto dos Jogadores</span>
+            <input type="checkbox" id="in_sec" ${n.secret?'checked':''} />
+            <span class="pill-sw"></span>
+          </label>
+        ` : ''}
+        <div style="display:flex;gap:5px;margin-top:4px;margin-bottom:8px;">
+          <button type="button" class="btn btn-sm" id="btnStartLink" style="flex:1;">Conectar este nó a outro...</button>
+        </div>
+        <div class="card-title" style="margin-bottom:4px;"><span>Ligações (${relEdges.length})</span></div>
+        ${relEdges.map(e => {
+          const otherId = e.from === n.id ? e.to : e.from;
+          const other = state.nodes.find(x => x.id === otherId);
+          const et = EDGE_TYPES[e.type] || EDGE_TYPES.boon;
+          return `<div class="edge-row" data-sel-edge="${e.id}">
+            <span>${escHtml(other ? other.name : '?')}</span>
+            <span class="edge-badge" style="border:1px solid ${et.color};color:${et.color};">${escHtml(e.label || et.label)}</span>
+          </div>`;
+        }).join('') || `<div style="font-size:11px;color:var(--ink-dim);">Nenhuma ligação ainda.</div>`}
+      `;
+      box.querySelector('#in_name').addEventListener('input', e => { n.name = e.target.value; persist(); renderGraph(); });
+      box.querySelector('#in_tag').addEventListener('input', e => { n.tag = e.target.value; persist(); renderGraph(); });
+      box.querySelector('#in_cat').addEventListener('change', e => { n.cat = e.target.value; persist(); renderGraph(); });
+      box.querySelector('#in_pub').addEventListener('input', e => { n.pub = e.target.value; persist(); });
+      const privEl = box.querySelector('#in_priv');
+      if (privEl) privEl.addEventListener('input', e => { n.priv = e.target.value; persist(); });
+      const secEl = box.querySelector('#in_sec');
+      if (secEl) secEl.addEventListener('change', e => { n.secret = e.target.checked; persist(); renderAll(); });
+      box.querySelector('#btnStartLink').addEventListener('click', () => {
+        state.connectMode = true; state.connectFrom = n.id; updateHud(); showToast(`Clique no nó de destino para ligar a ${n.name}`);
+      });
+      box.querySelector('#btnDelNode').addEventListener('click', () => {
+        state.nodes = state.nodes.filter(x => x.id !== n.id);
+        state.edges = state.edges.filter(e => e.from !== n.id && e.to !== n.id);
+        state.selectedId = null; persist(); renderAll(); showToast('Nó removido');
+      });
+      box.querySelectorAll('[data-sel-edge]').forEach(r => r.addEventListener('click', () => {
+        state.selectedType = 'edge'; state.selectedId = r.dataset.selEdge; renderAll();
+      }));
+
+    } else if (state.selectedType === 'edge') {
+      const e = visE.find(x => x.id === state.selectedId);
+      if (!e) { box.innerHTML = `<div class="card-title"><span>Inspetor</span></div><div style="font-size:11.5px;color:var(--ink-dim);">Selecione um nó ou linha.</div>`; return; }
+      const nA = state.nodes.find(x => x.id === e.from), nB = state.nodes.find(x => x.id === e.to);
+      box.innerHTML = `
+        <div class="card-title">
+          <span>Editando Ligação</span>
+          <button type="button" class="btn btn-sm btn-ghost" id="btnDelEdge" style="color:#d67b82;">Excluir</button>
+        </div>
+        <div style="font-size:11.5px;color:var(--sodium);margin-bottom:7px;">${escHtml(nA?.name||'?')} ⇄ ${escHtml(nB?.name||'?')}</div>
+        <div class="inp-wrap">
+          <select id="ie_type">
+            ${Object.entries(EDGE_TYPES).map(([k,v]) => `<option value="${k}" ${e.type===k?'selected':''}>${escHtml(v.label)}</option>`).join('')}
+          </select>
+        </div>
+        <div class="inp-wrap"><input type="text" id="ie_lbl" value="${escHtml(e.label)}" placeholder="Rótulo curto (ex: Boon Menor)" /></div>
+        ${state.mode === 'narrator' ? `
+          <label class="toggle-row ${e.secret?'secret-on':''}">
+            <span>Ligação Secreta (só Narrador)</span>
+            <input type="checkbox" id="ie_sec" ${e.secret?'checked':''} />
+            <span class="pill-sw"></span>
+          </label>
+        ` : ''}
+      `;
+      box.querySelector('#ie_type').addEventListener('change', ev => { e.type = ev.target.value; e.label = EDGE_TYPES[e.type].label; persist(); renderAll(); });
+      box.querySelector('#ie_lbl').addEventListener('input', ev => { e.label = ev.target.value; persist(); renderGraph(); });
+      const se = box.querySelector('#ie_sec');
+      if (se) se.addEventListener('change', ev => { e.secret = ev.target.checked; persist(); renderAll(); });
+      box.querySelector('#btnDelEdge').addEventListener('click', () => {
+        state.edges = state.edges.filter(x => x.id !== e.id);
+        state.selectedId = null; persist(); renderAll(); showToast('Ligação removida');
+      });
+    } else {
+      box.innerHTML = `<div class="card-title"><span>Inspetor</span></div><div style="font-size:11.5px;color:var(--ink-dim);">Clique em um nó para editar ou arraste para organizar.</div>`;
+    }
+  }
+
+  /* ===== RENDER GRAPH SVG ===== */
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+  function svgEl(tag, attrs = {}) {
+    const el = document.createElementNS(SVG_NS, tag);
+    for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+    return el;
+  }
+
+  function renderGraph() {
+    const vp = document.getElementById('viewportG');
+    vp.setAttribute('transform', `translate(${state.pan.x},${state.pan.y}) scale(${state.pan.scale})`);
+    const eLayer = document.getElementById('edgesLayer');
+    const nLayer = document.getElementById('nodesLayer');
+    eLayer.innerHTML = ''; nLayer.innerHTML = '';
+
+    const nodes = visibleNodes();
+    const nMap = new Map(nodes.map(n => [n.id, n]));
+    const edges = visibleEdges();
+
+    for (const e of edges) {
+      const a = nMap.get(e.from), b = nMap.get(e.to);
+      if (!a || !b) continue;
+      const et = EDGE_TYPES[e.type] || EDGE_TYPES.boon;
+      const isSel = state.selectedType === 'edge' && state.selectedId === e.id;
+      const g = svgEl('g', { class: 'g-edge', 'data-edge-id': e.id });
+      const hit = svgEl('line', { x1: a.x, y1: a.y, x2: b.x, y2: b.y, stroke: 'transparent', 'stroke-width': 16 });
+      const line = svgEl('line', {
+        x1: a.x, y1: a.y, x2: b.x, y2: b.y,
+        stroke: isSel ? '#f4ede0' : et.color,
+        'stroke-width': isSel ? 2.8 : 1.9,
+        'stroke-dasharray': et.dash || 'none',
+        opacity: e.secret ? '0.68' : '0.92'
+      });
+      const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+      const lblText = (e.secret ? '[S] ' : '') + (e.label || et.label);
+      const pillW = Math.max(46, lblText.length * 6.4 + 14);
+      const pill = svgEl('rect', { x: mx - pillW / 2, y: my - 10, width: pillW, height: 19, rx: 3, fill: '#121216', stroke: isSel ? '#f4ede0' : et.color, 'stroke-width': 1 });
+      const txt = svgEl('text', { x: mx, y: my + 3, 'text-anchor': 'middle', fill: et.color, 'font-size': '10', 'font-family': 'monospace', 'font-weight': '700' });
+      txt.textContent = lblText;
+      g.append(hit, line, pill, txt);
+      g.addEventListener('click', ev => {
+        ev.stopPropagation();
+        state.selectedType = 'edge'; state.selectedId = e.id;
+        renderAll();
+      });
+      eLayer.appendChild(g);
+    }
+
+    for (const n of nodes) {
+      const cat = CATEGORIES[n.cat] || CATEGORIES.faccao;
+      const isSel = state.selectedType === 'node' && state.selectedId === n.id;
+      const isLinkSrc = state.connectMode && state.connectFrom === n.id;
+      const w = 172, h = 56;
+      const g = svgEl('g', { class: 'g-node', transform: `translate(${n.x - w/2},${n.y - h/2})`, 'data-node-id': n.id });
+
+      const rect = svgEl('rect', {
+        x: 0, y: 0, width: w, height: h, rx: 5,
+        fill: cat.fill,
+        stroke: isLinkSrc ? '#c8a96e' : (isSel ? '#f3eee4' : cat.color),
+        'stroke-width': (isSel || isLinkSrc) ? 2.4 : 1.4,
+        'stroke-dasharray': n.secret ? '5,3' : 'none'
+      });
+      const bar = svgEl('rect', { x: 0, y: 0, width: 4, height: h, rx: 2, fill: cat.color });
+      const nameT = svgEl('text', { x: 13, y: 22, fill: '#ede8de', 'font-size': '12.5', 'font-weight': '700', 'font-family': 'sans-serif' });
+      nameT.textContent = n.name.length > 20 ? n.name.slice(0, 19) + '…' : n.name;
+      const tagT = svgEl('text', { x: 13, y: 40, fill: '#a59f94', 'font-size': '10', 'font-family': 'monospace' });
+      tagT.textContent = (n.tag || '').length > 23 ? n.tag.slice(0, 22) + '…' : (n.tag || '');
+
+      g.append(rect, bar, nameT, tagT);
+      if (n.secret) {
+        const sb = svgEl('rect', { x: w - 48, y: -9, width: 44, height: 15, rx: 2, fill: '#8f1f29' });
+        const st = svgEl('text', { x: w - 26, y: 2, 'text-anchor': 'middle', fill: '#f6eee8', 'font-size': '8.5', 'font-family': 'monospace', 'font-weight': '700' });
+        st.textContent = 'OCULTO';
+        g.append(sb, st);
+      }
+
+      g.addEventListener('pointerdown', ev => startNodeDrag(ev, n));
+      nLayer.appendChild(g);
+    }
+  }
+
+  /* ===== DRAG & CONNECT INTERACTION ===== */
+  const svg = document.getElementById('graphSvg');
+  let dragState = null;
+
+  function clientToSvg(clientX, clientY) {
+    const pt = svg.createSVGPoint();
+    pt.x = clientX; pt.y = clientY;
+    const ctm = svg.getScreenCTM();
+    if (!ctm) return { x: 0, y: 0 };
+    const sp = pt.matrixTransform(ctm.inverse());
+    return { x: (sp.x - state.pan.x) / state.pan.scale, y: (sp.y - state.pan.y) / state.pan.scale };
+  }
+
+  function startNodeDrag(ev, node) {
+    ev.stopPropagation();
+    const p = clientToSvg(ev.clientX, ev.clientY);
+    dragState = { kind: 'node', node, ox: node.x - p.x, oy: node.y - p.y, moved: false };
+    svg.setPointerCapture(ev.pointerId);
+  }
+
+  svg.addEventListener('pointerdown', ev => {
+    if (ev.target.closest('.g-node') || ev.target.closest('.g-edge')) return;
+    dragState = { kind: 'pan', sx: ev.clientX, sy: ev.clientY, px: state.pan.x, py: state.pan.y, moved: false };
+    svg.setPointerCapture(ev.pointerId);
+  });
+
+  svg.addEventListener('pointermove', ev => {
+    if (!dragState) return;
+    if (dragState.kind === 'node') {
+      const p = clientToSvg(ev.clientX, ev.clientY);
+      const nx = Math.round(p.x + dragState.ox), ny = Math.round(p.y + dragState.oy);
+      if (Math.abs(nx - dragState.node.x) > 2 || Math.abs(ny - dragState.node.y) > 2) dragState.moved = true;
+      dragState.node.x = nx; dragState.node.y = ny;
+      renderGraph();
+    } else if (dragState.kind === 'pan') {
+      state.pan.x = dragState.px + (ev.clientX - dragState.sx);
+      state.pan.y = dragState.py + (ev.clientY - dragState.sy);
+      dragState.moved = true;
+      renderGraph();
+    }
+  });
+
+  svg.addEventListener('pointerup', ev => {
+    if (!dragState) return;
+    const ds = dragState; dragState = null;
+    try { svg.releasePointerCapture(ev.pointerId); } catch (_) {}
+    if (ds.kind === 'node') {
+      if (!ds.moved) {
+        if (state.connectMode) {
+          if (!state.connectFrom) {
+            state.connectFrom = ds.node.id;
+            updateHud(); renderGraph();
+          } else if (state.connectFrom !== ds.node.id) {
+            const id = 'e_' + Date.now();
+            state.edges.push({ id, from: state.connectFrom, to: ds.node.id, type: 'boon', label: 'Boon', secret: false });
+            state.connectMode = false; state.connectFrom = null;
+            state.selectedType = 'edge'; state.selectedId = id;
+            persist(); renderAll(); showToast('Ligação criada');
+          }
+        } else {
+          state.selectedType = 'node'; state.selectedId = ds.node.id;
+          renderAll();
+        }
+      } else {
+        persist();
+      }
+    } else if (ds.kind === 'pan' && ds.moved) {
+      persist();
+    }
+  });
+
+  svg.addEventListener('wheel', ev => {
+    ev.preventDefault();
+    const factor = ev.deltaY < 0 ? 1.08 : 0.92;
+    state.pan.scale = Math.max(0.45, Math.min(2.2, state.pan.scale * factor));
+    renderGraph(); persist();
+  }, { passive: false });
+
+  function updateHud() {
+    const isPlay = state.mode === 'player';
+    document.getElementById('btnModeNarr').className = 'mode-btn ' + (!isPlay ? 'active-narr' : '');
+    document.getElementById('btnModePlay').className = 'mode-btn ' + (isPlay ? 'active-play' : '');
+    const hp = document.getElementById('hudModePill');
+    hp.className = 'hud-pill ' + (isPlay ? 'player-safe' : '');
+    hp.textContent = isPlay ? 'MODO JOGADORES · SEGREDOS OCULTOS' : 'MODO NARRADOR · SEGREDOS VISÍVEIS';
+
+    const btnC = document.getElementById('btnConnectMode');
+    btnC.classList.toggle('active-tool', state.connectMode);
+    const cp = document.getElementById('hudConnectPill');
+    if (state.connectMode) {
+      cp.style.display = 'inline-flex'; cp.className = 'hud-pill connect-on';
+      const src = state.nodes.find(n => n.id === state.connectFrom);
+      cp.textContent = src ? `CONECTANDO: ${src.name} → clique no destino` : 'MODO CONECTAR: clique no 1º nó';
+    } else {
+      cp.style.display = 'none';
+    }
+  }
+
+  /* ===== NATIVE 2D CANVAS PNG 2X EXPORTER (RESPECTS ACTIVE MODE) ===== */
+  function renderMapToCanvas(scale = 2) {
+    const nodes = visibleNodes(), edges = visibleEdges();
+    const nMap = new Map(nodes.map(n => [n.id, n]));
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    nodes.forEach(n => { minX = Math.min(minX, n.x - 110); minY = Math.min(minY, n.y - 50); maxX = Math.max(maxX, n.x + 110); maxY = Math.max(maxY, n.y + 50); });
+    if (!nodes.length) { minX = 0; minY = 0; maxX = 800; maxY = 500; }
+    const pad = 44, W = Math.max(680, Math.round(maxX - minX + pad * 2)), H = Math.max(420, Math.round(maxY - minY + pad * 2 + 34));
+    const canvas = document.createElement('canvas'); canvas.width = W * scale; canvas.height = H * scale;
+    const ctx = canvas.getContext('2d'); ctx.scale(scale, scale);
+
+    ctx.fillStyle = '#0e0e11'; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = 'rgba(255,255,255,0.045)';
+    for (let gx = 16; gx < W; gx += 26) for (let gy = 16; gy < H; gy += 26) ctx.fillRect(gx, gy, 1.5, 1.5);
+
+    ctx.font = '700 11px monospace'; ctx.fillStyle = '#98938a';
+    ctx.fillText(`MAPA DE RELAÇÕES V5 · ${state.mode==='player'?'VISÃO DOS JOGADORES':'VISÃO DO NARRADOR'}`, 20, 24);
+
+    const ox = pad - minX, oy = pad + 24 - minY;
+    for (const e of edges) {
+      const a = nMap.get(e.from), b = nMap.get(e.to); if (!a || !b) continue;
+      const et = EDGE_TYPES[e.type] || EDGE_TYPES.boon;
+      ctx.save(); ctx.strokeStyle = et.color; ctx.lineWidth = 2;
+      if (et.dash) ctx.setLineDash(et.dash.split(',').map(Number));
+      ctx.beginPath(); ctx.moveTo(a.x + ox, a.y + oy); ctx.lineTo(b.x + ox, b.y + oy); ctx.stroke();
+      ctx.restore();
+      const mx = (a.x + b.x) / 2 + ox, my = (a.y + b.y) / 2 + oy;
+      const lbl = (e.secret ? '[S] ' : '') + (e.label || et.label);
+      ctx.font = '700 10px monospace'; const pw = Math.max(46, ctx.measureText(lbl).width + 14);
+      ctx.fillStyle = '#121216'; ctx.fillRect(mx - pw/2, my - 9, pw, 18);
+      ctx.strokeStyle = et.color; ctx.lineWidth = 1; ctx.strokeRect(mx - pw/2, my - 9, pw, 18);
+      ctx.fillStyle = et.color; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(lbl, mx, my);
+    }
+
+    ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+    for (const n of nodes) {
+      const cat = CATEGORIES[n.cat] || CATEGORIES.faccao;
+      const w = 172, h = 56, nx = n.x + ox - w/2, ny = n.y + oy - h/2;
+      ctx.fillStyle = cat.fill; ctx.fillRect(nx, ny, w, h);
+      ctx.save(); ctx.strokeStyle = cat.color; ctx.lineWidth = 1.6;
+      if (n.secret) ctx.setLineDash([5, 3]);
+      ctx.strokeRect(nx, ny, w, h); ctx.restore();
+      ctx.fillStyle = cat.color; ctx.fillRect(nx, ny, 4, h);
+      ctx.fillStyle = '#ede8de'; ctx.font = '700 12.5px sans-serif'; ctx.fillText(n.name.slice(0, 21), nx + 13, ny + 12);
+      ctx.fillStyle = '#a59f94'; ctx.font = '10px monospace'; ctx.fillText((n.tag||'').slice(0, 24), nx + 13, ny + 32);
+      if (n.secret) {
+        ctx.fillStyle = '#8f1f29'; ctx.fillRect(nx + w - 48, ny - 8, 44, 15);
+        ctx.fillStyle = '#f6eee8'; ctx.font = '700 8.5px monospace'; ctx.textAlign = 'center';
+        ctx.fillText('OCULTO', nx + w - 26, ny - 4); ctx.textAlign = 'left';
+      }
+    }
+    return canvas;
+  }
+
+  /* ===== BUTTON EVENTS ===== */
+  document.getElementById('btnModeNarr').addEventListener('click', () => { state.mode = 'narrator'; persist(); renderAll(); showToast('Modo Narrador ativo'); });
+  document.getElementById('btnModePlay').addEventListener('click', () => { state.mode = 'player'; state.connectMode = false; state.connectFrom = null; persist(); renderAll(); showToast('Modo Jogadores — segredos ocultos'); });
+  document.getElementById('btnConnectMode').addEventListener('click', () => {
+    state.connectMode = !state.connectMode; state.connectFrom = null; updateHud(); renderGraph();
+  });
+  document.getElementById('btnAutoFit').addEventListener('click', () => { state.pan = { x: 0, y: 0, scale: 1 }; persist(); renderGraph(); });
+  document.getElementById('btnHelp').addEventListener('click', () => document.getElementById('helpDrawer').classList.toggle('open'));
+  document.getElementById('btnResetMap').addEventListener('click', () => { state = createInitialState(); persist(); renderAll(); showToast('Mapa resetado para os 3 PJs + 3 Pedras de Toque'); });
+  document.getElementById('btnCleanMode').addEventListener('click', () => document.body.classList.add('clean-mode'));
+  document.getElementById('btnExitClean').addEventListener('click', () => document.body.classList.remove('clean-mode'));
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { document.body.classList.remove('clean-mode'); state.connectMode = false; state.connectFrom = null; updateHud(); }
+  });
+
+  document.getElementById('btnExportJson').addEventListener('click', () => {
+    const blob = new Blob([JSON.stringify({ version: 1, nodes: state.nodes, edges: state.edges }, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url; a.download = `mapa_relacoes_v5_${Date.now()}.json`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    showToast('Backup JSON exportado');
+  });
+  document.getElementById('inpImportJson').addEventListener('change', e => {
+    const f = e.target.files && e.target.files[0]; if (!f) return;
+    const rd = new FileReader();
+    rd.onload = ev => {
+      try {
+        const p = JSON.parse(ev.target.result);
+        if (!Array.isArray(p.nodes) || !Array.isArray(p.edges)) throw new Error();
+        state.nodes = p.nodes; state.edges = p.edges; state.selectedId = p.nodes[0]?.id || null;
+        persist(); renderAll(); showToast('Mapa restaurado do JSON');
+      } catch (_) { showToast('Arquivo JSON inválido'); }
+    };
+    rd.readAsText(f); e.target.value = '';
+  });
+
+  document.getElementById('btnDownloadPng').addEventListener('click', () => {
+    try {
+      const canvas = renderMapToCanvas(2);
+      canvas.toBlob(blob => {
+        if (!blob) return showToast('Erro ao gerar PNG');
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a'); a.href = url;
+        a.download = `mapa_v5_${state.mode}_${Date.now()}.png`;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+        showToast(`PNG 2x baixado (${canvas.width}×${canvas.height}px)`);
+      }, 'image/png');
+    } catch (err) { console.error(err); showToast('Erro ao exportar PNG'); }
+  });
+
+  window.__MAPA_TEST__ = { state, renderMapToCanvas, visibleNodes, visibleEdges };
+
+  function renderAll() { updateHud(); renderInspector(); renderGraph(); }
+  renderStaticControls();
+  renderAll();
+})();
+</script>
+</body>
+</html>

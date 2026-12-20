@@ -1,0 +1,1692 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230e0e11'/%3E%3Cpath d='M17 4L9 17h6l-1 11 9-14h-6z' fill='%239e2a33'/%3E%3C/svg%3E" />
+<title>FER-05 · Banco Móvel de Micro-Gatilhos V5 — Auld Sanguine</title>
+<style>
+  :root {
+    --bg-canvas: #0e0e11;
+    --bg-panel: #151519;
+    --bg-card: #1b1b20;
+    --bg-input: #111115;
+    --border-hair: #27272e;
+    --border-strong: #3a3a45;
+    --ink: #e2ddd3;
+    --ink-muted: #98938a;
+    --ink-dim: #66635d;
+    --crimson: #9e2a33;
+    --crimson-soft: rgba(158, 42, 51, 0.2);
+    --sodium: #c8a96e;
+    --sodium-soft: rgba(200, 169, 110, 0.14);
+    --slate: #7c97b0;
+    --slate-soft: rgba(124, 151, 176, 0.16);
+    --moss: #7a9c82;
+    --moss-soft: rgba(122, 156, 130, 0.16);
+    --font-ui: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    --radius-sm: 4px;
+    --radius-md: 6px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%; background: var(--bg-canvas); color: var(--ink);
+    font-family: var(--font-ui); font-size: 13px; line-height: 1.45;
+    -webkit-font-smoothing: antialiased; overflow: hidden;
+  }
+  * { scrollbar-width: thin; scrollbar-color: #2b2b34 #111115; }
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: #111115; }
+  ::-webkit-scrollbar-thumb { background: #2b2b34; border-radius: 3px; }
+
+  /* ===== TOPBAR ===== */
+  .topbar {
+    min-height: 46px; padding: 6px 12px;
+    background: var(--bg-panel); border-bottom: 1px solid var(--border-hair);
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .brand-mark { width: 8px; height: 8px; border-radius: 2px; background: var(--crimson); box-shadow: 0 0 0 2px rgba(158,42,51,0.3); flex-shrink: 0; }
+  .brand-title { font-weight: 700; font-size: 13px; letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap; }
+  .brand-pill { font-family: var(--font-mono); font-size: 10px; color: var(--ink-muted); background: var(--bg-card); border: 1px solid var(--border-hair); padding: 1px 6px; border-radius: 3px; white-space: nowrap; }
+
+  .mode-switch {
+    display: inline-flex; background: var(--bg-input); border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md); padding: 2px; gap: 2px; max-width: 100%; overflow-x: auto;
+  }
+  .mode-btn {
+    border: none; background: transparent; color: var(--ink-muted);
+    font-size: 11.5px; font-weight: 600; padding: 4px 9px; border-radius: 4px;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
+  }
+  .mode-btn:hover { color: var(--ink); }
+  .mode-btn.active { background: var(--crimson); color: #f6f2eb; }
+
+  .actions-bar { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; min-width: 0; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    padding: 5px 9px; border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong); background: var(--bg-card); color: var(--ink);
+    font-family: var(--font-ui); font-size: 11.5px; font-weight: 600; cursor: pointer; white-space: nowrap;
+    transition: background 0.12s ease, border-color 0.12s ease;
+  }
+  .btn:hover { background: #24242b; border-color: #4f4f5e; }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-primary { background: var(--crimson); border-color: #b4343f; color: #f7f3ec; }
+  .btn-primary:hover { background: #b1313c; }
+  .btn-sm { padding: 4px 8px; font-size: 11px; }
+  .btn-ghost { background: transparent; border-color: var(--border-hair); color: var(--ink-muted); }
+  .btn-ghost:hover { color: var(--ink); border-color: var(--border-strong); }
+  .btn.active-tool { background: var(--sodium-soft); border-color: var(--sodium); color: #efe3c8; }
+
+  /* ===== LAYOUT ===== */
+  .workspace {
+    display: grid; grid-template-columns: 332px minmax(0, 1fr);
+    height: calc(100vh - 46px); min-height: 0;
+  }
+
+  /* ===== FOCUS MODE (TDAH / JANELA ESTREITA AO LADO DO ALCHEMY) ===== */
+  body.focus-mode .topbar,
+  body.focus-mode .sidebar,
+  body.focus-mode .queue-strip,
+  body.focus-mode .stage-footer,
+  body.focus-mode .drawer-panel { display: none !important; }
+  body.focus-mode .workspace { grid-template-columns: minmax(0, 1fr); height: 100vh; }
+  body.focus-mode .stage { padding: 12px; }
+  .focus-only { display: none; }
+  body.focus-mode .focus-only { display: inline-flex; }
+
+  /* ===== SIDEBAR ===== */
+  .sidebar {
+    background: var(--bg-panel); border-right: 1px solid var(--border-hair);
+    overflow-y: auto; padding: 10px 11px 20px; display: flex; flex-direction: column; gap: 9px;
+    min-width: 0;
+  }
+  .sec-card {
+    background: var(--bg-card); border: 1px solid var(--border-hair); border-radius: var(--radius-md);
+    padding: 9px 10px; min-width: 0;
+  }
+  .sec-head {
+    font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em;
+    color: var(--ink-muted); margin-bottom: 7px; display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  }
+
+  .deck-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+  .deck-btn {
+    display: flex; flex-direction: column; align-items: flex-start; gap: 2px;
+    padding: 6px 7px; border-radius: var(--radius-sm);
+    background: var(--bg-input); border: 1px solid var(--border-hair);
+    color: var(--ink); cursor: pointer; text-align: left; min-width: 0;
+    transition: border-color 0.12s ease, background 0.12s ease;
+  }
+  .deck-btn:hover { border-color: var(--border-strong); background: #19191f; }
+  .deck-btn.active { border-color: var(--crimson); background: var(--crimson-soft); }
+  .deck-btn.deck-all { grid-column: 1 / -1; flex-direction: row; align-items: center; justify-content: space-between; }
+  .deck-top { display: flex; align-items: center; justify-content: space-between; width: 100%; gap: 4px; font-size: 11px; font-weight: 600; }
+  .deck-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .deck-cnt { font-family: var(--font-mono); font-size: 10px; color: var(--ink-muted); flex-shrink: 0; }
+  .deck-kbd { font-family: var(--font-mono); font-size: 9.5px; color: var(--ink-dim); }
+
+  .filter-label { font-size: 10px; font-weight: 700; color: var(--ink-dim); text-transform: uppercase; letter-spacing: 0.06em; margin: 6px 0 4px; }
+  .filter-label:first-child { margin-top: 0; }
+  .chip-row { display: flex; flex-wrap: wrap; gap: 4px; }
+  .f-chip {
+    padding: 3px 7px; border-radius: 3px; border: 1px solid var(--border-hair);
+    background: var(--bg-input); color: var(--ink-muted);
+    font-size: 11px; font-weight: 600; cursor: pointer; white-space: nowrap;
+  }
+  .f-chip:hover { color: var(--ink); border-color: var(--border-strong); }
+  .f-chip.active { background: var(--sodium-soft); border-color: var(--sodium); color: #f0e4ca; }
+
+  .inp-wrap {
+    display: flex; align-items: center; gap: 6px;
+    background: var(--bg-input); border: 1px solid var(--border-hair);
+    border-radius: var(--radius-sm); padding: 0 8px; margin-top: 7px; min-width: 0;
+  }
+  .inp-wrap:focus-within { border-color: var(--crimson); }
+  .inp-wrap input, .inp-wrap select, .inp-wrap textarea {
+    width: 100%; min-width: 0; border: none; background: transparent; color: var(--ink);
+    font-family: var(--font-ui); font-size: 12px; padding: 6px 0; outline: none;
+  }
+  .inp-wrap select option { background: #16161b; color: var(--ink); }
+
+  .check-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    margin-top: 7px; font-size: 11.5px; color: var(--ink-muted);
+  }
+  .check-row label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+  .check-row input[type="checkbox"] { accent-color: var(--crimson); cursor: pointer; }
+
+  .lib-toggle { width: 100%; justify-content: space-between; }
+  .lib-list { display: none; flex-direction: column; gap: 4px; margin-top: 7px; max-height: 230px; overflow-y: auto; }
+  .lib-list.open { display: flex; }
+  .lib-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    padding: 5px 7px; border-radius: var(--radius-sm); border: 1px solid var(--border-hair);
+    background: var(--bg-input); color: var(--ink); font-size: 11px; cursor: pointer; text-align: left; min-width: 0;
+  }
+  .lib-item:hover { border-color: var(--border-strong); background: #18181e; }
+  .lib-item.current { border-color: var(--crimson); background: var(--crimson-soft); }
+  .lib-item.is-used { opacity: 0.45; }
+  .lib-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+
+  /* ===== STAGE (1 CARTA POR VEZ) ===== */
+  .stage {
+    overflow-y: auto; padding: 14px 18px 20px; display: flex; flex-direction: column; gap: 11px;
+    align-items: center; min-width: 0; position: relative;
+  }
+  .stage-inner { width: 100%; max-width: 720px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+
+  .queue-strip {
+    display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+    padding: 7px 10px; background: var(--bg-panel); border: 1px solid var(--border-hair);
+    border-radius: var(--radius-md); min-height: 36px;
+  }
+  .queue-lbl { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-dim); margin-right: 4px; white-space: nowrap; }
+  .pin-pill {
+    display: inline-flex; align-items: center; gap: 6px; max-width: 210px;
+    padding: 3px 7px; border-radius: 3px; border: 1px solid var(--border-strong);
+    background: var(--bg-card); color: var(--ink); font-size: 11px; font-weight: 600;
+  }
+  .pin-go { border: none; background: transparent; color: inherit; font: inherit; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pin-go:hover { color: var(--sodium); }
+  .pin-x { border: none; background: transparent; color: var(--ink-dim); cursor: pointer; font-size: 12px; line-height: 1; padding: 0 2px; }
+  .pin-x:hover { color: var(--crimson); }
+
+  .draw-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  }
+  .draw-cta {
+    padding: 8px 16px; font-size: 13px; letter-spacing: 0.02em;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.45);
+  }
+  .pool-stat { font-family: var(--font-mono); font-size: 11px; color: var(--ink-muted); }
+
+  /* ===== ACTIVE TRIGGER CARD ===== */
+  .trigger-card {
+    background: var(--bg-card); border: 1px solid var(--border-strong); border-top: 3px solid var(--crimson);
+    border-radius: var(--radius-md); padding: 16px 18px; display: flex; flex-direction: column; gap: 12px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.42); min-width: 0;
+  }
+  .trigger-card.is-used-card { opacity: 0.72; border-top-color: var(--ink-dim); }
+  .badge-row { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+  .badge {
+    font-family: var(--font-mono); font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
+    padding: 2px 7px; border-radius: 3px; border: 1px solid var(--border-hair); background: var(--bg-input); color: var(--ink-muted);
+    white-space: nowrap;
+  }
+  .b-deck { color: #e8ded0; border-color: var(--border-strong); }
+  .b-af-terror { color: #e2be7b; background: rgba(200,169,110,0.14); border-color: rgba(200,169,110,0.4); }
+  .b-af-horror { color: #e89ca2; background: rgba(158,42,51,0.24); border-color: rgba(158,42,51,0.55); }
+  .b-af-unheimliche { color: #b5cbe0; background: var(--slate-soft); border-color: rgba(124,151,176,0.45); }
+  .b-af-eerie { color: #b2ceb8; background: var(--moss-soft); border-color: rgba(122,156,130,0.45); }
+  .b-af-moral { color: #d6cbb8; background: rgba(180,165,140,0.14); border-color: rgba(180,165,140,0.38); }
+  .b-si0 { color: #d5b473; background: rgba(200,169,110,0.12); border-color: rgba(200,169,110,0.42); }
+  .b-si1 { color: #f4b2b7; background: rgba(158,42,51,0.34); border-color: #b4343f; }
+  .b-offscreen { color: #9fc4a7; background: rgba(65,105,78,0.22); border-color: rgba(122,156,130,0.5); }
+
+  .card-title-main { font-size: 17px; font-weight: 700; color: #f2ede3; line-height: 1.3; letter-spacing: 0.01em; }
+
+  .pills-row { display: flex; flex-wrap: wrap; gap: 6px; }
+  .v5-pill {
+    font-size: 11px; padding: 3px 8px; border-radius: 3px;
+    background: #141418; border: 1px solid var(--border-hair); color: #cfc9bc;
+  }
+  .v5-pill strong { color: var(--sodium); font-weight: 700; }
+
+  .blk {
+    background: var(--bg-input); border: 1px solid var(--border-hair); border-radius: var(--radius-sm);
+    padding: 10px 12px;
+  }
+  .blk-cena { border-left: 3px solid var(--sodium); }
+  .blk-v5 { border-left: 3px solid var(--crimson); }
+  .blk-label {
+    font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em;
+    color: var(--ink-muted); margin-bottom: 4px; display: flex; align-items: center; justify-content: space-between;
+  }
+  .blk-text { font-size: 13.5px; color: #ede8de; line-height: 1.5; }
+  .blk-v5 .blk-text { font-size: 12.5px; color: #d5cfc3; }
+  .fnt-var { color: var(--sodium); font-weight: 600; border-bottom: 1px dotted rgba(200,169,110,0.5); }
+  .page-ref { font-family: var(--font-mono); font-size: 10.5px; color: var(--sodium); }
+
+  .synergy-row { display: flex; flex-wrap: wrap; gap: 6px; }
+  .syn-chip {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 4px 9px; border-radius: var(--radius-sm); font-size: 11px;
+    background: #131317; border: 1px solid var(--border-hair); color: #c8c2b6;
+  }
+  .syn-chip b { color: var(--ink); font-weight: 700; }
+
+  .card-actions {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    padding-top: 8px; border-top: 1px solid var(--border-hair);
+  }
+  .card-actions-left, .card-actions-right { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+  .stage-footer {
+    font-size: 11px; color: var(--ink-dim); text-align: center; padding: 4px 8px;
+  }
+  .kbd {
+    font-family: var(--font-mono); font-size: 10px; padding: 1px 5px;
+    background: var(--bg-card); border: 1px solid var(--border-strong); border-radius: 3px; color: #d8d2c6;
+  }
+
+  /* ===== DRAWERS / MODALS ===== */
+  .drawer-panel {
+    display: none; width: 100%; max-width: 720px;
+    background: var(--bg-panel); border: 1px solid var(--border-strong); border-radius: var(--radius-md);
+    padding: 12px 14px;
+  }
+  .drawer-panel.open { display: block; }
+  .fnt-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+  .field-lbl { display: block; font-size: 10.5px; font-weight: 700; color: var(--ink-muted); margin-bottom: 3px; }
+  .guide-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-top: 8px; font-size: 11.5px; color: #ccc6ba; }
+  .guide-box { background: var(--bg-input); border: 1px solid var(--border-hair); border-radius: var(--radius-sm); padding: 8px 10px; }
+  .guide-box h4 { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--sodium); margin-bottom: 5px; }
+
+  .modal-backdrop {
+    display: none; position: fixed; inset: 0; background: rgba(7,7,9,0.78); z-index: 60;
+    align-items: center; justify-content: center; padding: 14px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-box {
+    width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto;
+    background: var(--bg-panel); border: 1px solid var(--border-strong); border-radius: var(--radius-md);
+    padding: 14px 16px; display: flex; flex-direction: column; gap: 10px;
+  }
+  .form-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .form-group { min-width: 0; }
+  .form-group .inp-wrap { margin-top: 0; }
+
+  .toast {
+    position: fixed; bottom: 16px; right: 16px; z-index: 90;
+    background: #1e1e25; border: 1px solid var(--sodium); color: #f3ede1;
+    padding: 7px 12px; border-radius: var(--radius-sm); font-size: 12px; font-weight: 600;
+    opacity: 0; transform: translateY(8px); pointer-events: none; transition: all 0.16s ease;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  @media (max-width: 820px) {
+    html, body { overflow: auto; }
+    .workspace { grid-template-columns: 1fr; height: auto; }
+    .sidebar { border-right: none; border-bottom: 1px solid var(--border-hair); overflow-y: visible; }
+    .fnt-grid, .form-2col { grid-template-columns: 1fr; }
+  }
+</style>
+  <link rel="stylesheet" href="nocturne-theme.css" />
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark"></span>
+    <span class="brand-title">Micro-Gatilhos V5</span>
+    <span class="brand-pill">FER-05</span>
+  </div>
+
+  <div class="mode-switch" role="tablist" aria-label="Escopo da crônica">
+    <button type="button" class="mode-btn active" data-scope="auld">🎄 Auld Sanguine (31/12)</button>
+    <button type="button" class="mode-btn" data-scope="livre">🌐 Crônica Livre V5</button>
+    <button type="button" class="mode-btn" data-scope="all">⚡ Todos</button>
+  </div>
+
+  <div class="actions-bar">
+    <button type="button" class="btn btn-sm" id="btnToggleCourt" title="Variáveis locais FNT-02">🏛️ Corte (FNT-02)</button>
+    <button type="button" class="btn btn-sm" id="btnOpenNew">+ Novo</button>
+    <button type="button" class="btn btn-sm" id="btnToggleGuide">? Guia</button>
+    <button type="button" class="btn btn-sm" id="btnFocusMode" title="Atalho: F">🎯 Modo Foco</button>
+  </div>
+</header>
+
+<div class="workspace">
+  <aside class="sidebar">
+    <!-- BARALHOS -->
+    <section class="sec-card">
+      <div class="sec-head">
+        <span>Baralhos Modulares</span>
+        <span id="sidebarDeckNote">Anti-Railroad</span>
+      </div>
+      <div class="deck-grid" id="deckGrid"></div>
+    </section>
+
+    <!-- FILTROS TDAH-FRIENDLY -->
+    <section class="sec-card">
+      <div class="sec-head">
+        <span>Filtros Rápidos</span>
+        <button type="button" class="btn btn-sm btn-ghost" id="btnResetFilters">Limpar</button>
+      </div>
+
+      <div class="filter-label">PJ (Auld Sanguine)</div>
+      <div class="chip-row" id="pjChips">
+        <button type="button" class="f-chip active" data-pj="all">Todos</button>
+        <button type="button" class="f-chip" data-pj="nate">Nate</button>
+        <button type="button" class="f-chip" data-pj="kacey">Kacey</button>
+        <button type="button" class="f-chip" data-pj="sasha">Sasha</button>
+      </div>
+
+      <div class="filter-label">Afeto Estético (TEO-01)</div>
+      <div class="chip-row" id="afetoChips">
+        <button type="button" class="f-chip active" data-af="all">Todos</button>
+        <button type="button" class="f-chip" data-af="Terror">Terror</button>
+        <button type="button" class="f-chip" data-af="Horror">Horror</button>
+        <button type="button" class="f-chip" data-af="Unheimliche">Unheimliche</button>
+        <button type="button" class="f-chip" data-af="Eerie">Eerie</button>
+        <button type="button" class="f-chip" data-af="Moral">Moral</button>
+      </div>
+
+      <div class="filter-label">Facção / Radar SI</div>
+      <div class="chip-row" id="facChips">
+        <button type="button" class="f-chip active" data-fac="all">Todas</button>
+        <button type="button" class="f-chip" data-fac="Camarilla">Camarilla</button>
+        <button type="button" class="f-chip" data-fac="Anarquistas">Anarquistas</button>
+        <button type="button" class="f-chip" data-fac="Sabá">Sabá</button>
+        <button type="button" class="f-chip" data-fac="SI0">SI Nível 0</button>
+        <button type="button" class="f-chip" data-fac="SI1">SI Nível 1</button>
+      </div>
+
+      <div class="inp-wrap">
+        <input type="search" id="inpSearch" placeholder="Buscar palavra, regra ou página..." />
+      </div>
+
+      <div class="check-row">
+        <label><input type="checkbox" id="chkHideUsed" checked /> Ocultar usados na sessão</label>
+        <button type="button" class="btn btn-sm btn-ghost" id="btnResetSession" title="Limpa marcações de usado">↺ Resetar</button>
+      </div>
+    </section>
+
+    <!-- BIBLIOTECA & BACKUP -->
+    <section class="sec-card">
+      <button type="button" class="btn btn-sm lib-toggle" id="btnToggleLib">
+        <span>📖 Biblioteca do Filtro (<span id="libCount">0</span>)</span>
+        <span id="libArrow">▸</span>
+      </button>
+      <div class="lib-list" id="libList"></div>
+      <div style="display:flex;gap:5px;margin-top:8px;">
+        <button type="button" class="btn btn-sm btn-ghost" style="flex:1" id="btnExportJson">⤓ Exportar JSON</button>
+        <button type="button" class="btn btn-sm btn-ghost" style="flex:1" id="btnImportJson">⤒ Importar JSON</button>
+        <input type="file" id="inpImportFile" accept=".json,application/json" style="display:none" />
+      </div>
+    </section>
+  </aside>
+
+  <main class="stage">
+    <!-- GAVETA: CORTE (FNT-02) -->
+    <section class="drawer-panel" id="courtDrawer">
+      <div class="sec-head" style="margin-bottom:4px;">
+        <span>🏛️ Âncoras Políticas Locais — FNT-02 (D-08)</span>
+        <button type="button" class="btn btn-sm btn-ghost" id="btnCloseCourt">Fechar</button>
+      </div>
+      <div style="font-size:11px;color:var(--ink-muted);">
+        Preencha quando definir o domínio da crônica; campos vazios mantêm o marcador neutro <span class="kbd">[Cidade]</span> etc. sem inventar cânone.
+      </div>
+      <div class="fnt-grid">
+        <div class="form-group">
+          <label class="field-lbl" for="fntCidade">Cidade</label>
+          <div class="inp-wrap"><input id="fntCidade" placeholder="[Cidade]" /></div>
+        </div>
+        <div class="form-group">
+          <label class="field-lbl" for="fntPrincipe">Príncipe (Camarilla)</label>
+          <div class="inp-wrap"><input id="fntPrincipe" placeholder="[Príncipe]" /></div>
+        </div>
+        <div class="form-group">
+          <label class="field-lbl" for="fntXerife">Xerife / Harpia (Vehme)</label>
+          <div class="inp-wrap"><input id="fntXerife" placeholder="[Xerife]" /></div>
+        </div>
+        <div class="form-group">
+          <label class="field-lbl" for="fntBarao">Barão Anarquista</label>
+          <div class="inp-wrap"><input id="fntBarao" placeholder="[Barão]" /></div>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:6px;margin-top:8px;">
+        <button type="button" class="btn btn-sm btn-ghost" id="btnClearCourt">Limpar Campos</button>
+        <button type="button" class="btn btn-sm btn-primary" id="btnSaveCourt">Salvar Variáveis</button>
+      </div>
+    </section>
+
+    <!-- GAVETA: GUIA RÁPIDO & ATALHOS -->
+    <section class="drawer-panel" id="guideDrawer">
+      <div class="sec-head" style="margin-bottom:4px;">
+        <span>? Guia Rápido V5 & Atalhos de Mesa</span>
+        <button type="button" class="btn btn-sm btn-ghost" id="btnCloseGuide">Fechar</button>
+      </div>
+      <div class="guide-grid">
+        <div class="guide-box">
+          <h4>⌨️ Atalhos</h4>
+          <div><span class="kbd">Espaço</span> Puxar carta</div>
+          <div><span class="kbd">1</span>–<span class="kbd">6</span> Baralho · <span class="kbd">0</span> Todos</div>
+          <div><span class="kbd">U</span> Usado · <span class="kbd">P</span> Fixar</div>
+          <div><span class="kbd">F</span> Modo Foco · <span class="kbd">C</span> Copiar MD</div>
+        </div>
+        <div class="guide-box">
+          <h4>🩸 Compulsão 1d10 (p. 208)</h4>
+          <div><strong>1–3:</strong> Fome</div>
+          <div><strong>4–5:</strong> Dominância</div>
+          <div><strong>6–7:</strong> Dano</div>
+          <div><strong>8–9:</strong> Paranoia</div>
+          <div><strong>0:</strong> Compulsão de Clã</div>
+        </div>
+        <div class="guide-box">
+          <h4>🔥 Frenesi & Remorso</h4>
+          <div><strong>Resistir Frenesi (p. 219):</strong> FdV atual + ⌊Humanidade/3⌋</div>
+          <div><strong>Teste de Remorso (p. 239):</strong> rolar quadros livres de Humanidade</div>
+          <div style="margin-top:4px;color:var(--ink-muted);">Rolador d10 fica no <strong>Alchemy VTT</strong>.</div>
+        </div>
+      </div>
+    </section>
+
+    <div class="stage-inner">
+      <!-- FILA FIXADA -->
+      <div class="queue-strip" id="queueStrip">
+        <span class="queue-lbl">📌 Fixadas (0/3)</span>
+      </div>
+
+      <!-- CONTROLE DE PUXADA -->
+      <div class="draw-bar">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary draw-cta" id="btnDraw">⚡ Puxar Carta</button>
+          <span class="pool-stat" id="poolStat">0 disponíveis</span>
+        </div>
+        <button type="button" class="btn btn-sm active-tool focus-only" id="btnExitFocus">🎯 Sair do Foco (F)</button>
+      </div>
+
+      <!-- CARTA ATIVA -->
+      <article class="trigger-card" id="activeCard" aria-live="polite"></article>
+
+      <div class="stage-footer">
+        <span class="kbd">Espaço</span> Puxar · <span class="kbd">U</span> Usado · <span class="kbd">P</span> Fixar · <span class="kbd">C</span> Copiar p/ Alchemy Journal · <span class="kbd">F</span> Modo Foco estreito
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- MODAL + NOVO GATILHO -->
+<div class="modal-backdrop" id="newModal" role="dialog" aria-modal="true" aria-labelledby="newModalTitle">
+  <div class="modal-box">
+    <div class="sec-head" style="margin-bottom:0;">
+      <span id="newModalTitle">+ Criar Micro-Gatilho Personalizado</span>
+      <button type="button" class="btn btn-sm btn-ghost" id="btnCloseNew">Fechar</button>
+    </div>
+
+    <div class="form-2col">
+      <div class="form-group">
+        <label class="field-lbl" for="nTitle">Título curto</label>
+        <div class="inp-wrap"><input id="nTitle" placeholder="Ex.: Ligação muda de {{xerife}}" /></div>
+      </div>
+      <div class="form-group">
+        <label class="field-lbl" for="nDeck">Baralho</label>
+        <div class="inp-wrap">
+          <select id="nDeck">
+            <option value="besta">🩸 Besta & Fome</option>
+            <option value="pjs">🪞 3 PJs</option>
+            <option value="eerie">👁️ Eerie & Sabá</option>
+            <option value="faccoes">🏛️ 4 Facções</option>
+            <option value="reveillon">⏳ Pulso 31/12</option>
+            <option value="custo">⚡ Vencer a um Custo</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="field-lbl" for="nScope">Escopo</label>
+        <div class="inp-wrap">
+          <select id="nScope">
+            <option value="both">Ambos (31/12 e Livre)</option>
+            <option value="auld">Apenas Auld Sanguine (31/12)</option>
+            <option value="livre">Apenas Crônica Livre V5</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="field-lbl" for="nAfeto">Afeto Estético (TEO-01)</label>
+        <div class="inp-wrap">
+          <select id="nAfeto">
+            <option value="Terror">Terror (Dread)</option>
+            <option value="Horror">Horror</option>
+            <option value="Unheimliche">Unheimliche</option>
+            <option value="Eerie">Eerie</option>
+            <option value="Moral">Tragédia Moral</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="field-lbl" for="nPj">PJ Alvo (opcional)</label>
+        <div class="inp-wrap">
+          <select id="nPj">
+            <option value="">Coterie / Geral</option>
+            <option value="nate">Nate Dempsey</option>
+            <option value="kacey">Kacey Baxter</option>
+            <option value="sasha">Sasha Morozov</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="field-lbl" for="nFac">Facção / Radar SI</label>
+        <div class="inp-wrap">
+          <select id="nFac">
+            <option value="">Geral</option>
+            <option value="Camarilla">Camarilla</option>
+            <option value="Anarquistas">Anarquistas</option>
+            <option value="Sabá">Sabá (Fora de Quadro)</option>
+            <option value="SI0">SI Nível 0 (Farm Team)</option>
+            <option value="SI1">SI Nível 1: Observação</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="field-lbl" for="nCena">🎬 Em Cena (1–2 frases — aceita {{cidade}}, {{principe}}, {{xerife}}, {{barao}})</label>
+      <div class="inp-wrap"><textarea id="nCena" rows="2" placeholder="Descrição sensorial curta pronta para narrar..."></textarea></div>
+    </div>
+    <div class="form-group">
+      <label class="field-lbl" for="nRegra">⚖️ Gancho V5 (regra oficial + pág. Corebook)</label>
+      <div class="inp-wrap"><textarea id="nRegra" rows="2" placeholder="Ex.: Teste de Autocontrole + Prontidão Dif. 3 ou Teste de Sangue (p. 211)."></textarea></div>
+    </div>
+
+    <div class="form-2col">
+      <div class="form-group">
+        <label class="field-lbl" for="nPage">Página Corebook (opcional)</label>
+        <div class="inp-wrap"><input id="nPage" placeholder="Ex.: p. 207" /></div>
+      </div>
+      <div class="form-group">
+        <label class="field-lbl" for="nNocturne">🎧 Deixa Nocturne FM</label>
+        <div class="inp-wrap"><input id="nNocturne" placeholder="Ex.: Ducking -12dB + Fome" /></div>
+      </div>
+      <div class="form-group">
+        <label class="field-lbl" for="nAlchemy">🎭 Tag Alchemy VTT</label>
+        <div class="inp-wrap"><input id="nAlchemy" placeholder="Ex.: Overlay Névoa" /></div>
+      </div>
+      <div class="form-group">
+        <label class="field-lbl" for="nFer01">🗂️ Submolde FER-01 (opcional)</label>
+        <div class="inp-wrap"><input id="nFer01" placeholder="Ex.: 4A Memorando SI" /></div>
+      </div>
+    </div>
+
+    <div class="form-2col">
+      <div class="form-group">
+        <label class="field-lbl" for="nRes">🩸 Ressonância (opcional)</label>
+        <div class="inp-wrap"><input id="nRes" placeholder="Ex.: Melancólica (Intensa)" /></div>
+      </div>
+      <div class="form-group">
+        <label class="field-lbl" for="nFrenzy">🔥 Frenesi / Mácula (opcional)</label>
+        <div class="inp-wrap"><input id="nFrenzy" placeholder="Ex.: Terror Dif. 2 ou +1 Mácula" /></div>
+      </div>
+    </div>
+
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px;">
+      <button type="button" class="btn btn-sm btn-ghost" id="btnCancelNew">Cancelar</button>
+      <button type="button" class="btn btn-sm btn-primary" id="btnSaveNew">Salvar Carta</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  const STORAGE_KEY = 'fer05_micro_gatilhos_v1';
+
+  const DECKS = [
+    { id: 'besta', icon: '🩸', label: 'Besta & Fome', key: '1' },
+    { id: 'pjs', icon: '🪞', label: '3 PJs', key: '2' },
+    { id: 'eerie', icon: '👁️', label: 'Eerie & Sabá', key: '3' },
+    { id: 'faccoes', icon: '🏛️', label: '4 Facções', key: '4' },
+    { id: 'reveillon', icon: '⏳', label: 'Pulso 31/12', key: '5' },
+    { id: 'custo', icon: '⚡', label: 'Custo & Ritmo', key: '6' }
+  ];
+
+  /* ===== BARALHO BASE CURADO (50 CARTAS V5 · AULD SANGUINE + CRÔNICA LIVRE) ===== */
+  const BASE_CARDS = [
+    // --- DECK 1: BESTA & FOME (10) ---
+    {
+      id: 'b01', deck: 'besta', scope: 'both', afeto: 'Horror', pj: '', fac: '',
+      title: 'Crítico Bagunçado — Interrogatório ou Sedução',
+      cena: 'Você consegue a resposta antes da frase terminar, mas sua voz desce uma oitava e o mortal recua contra a parede olhando para sua boca.',
+      regra: 'Sucesso brutal com 10 em Dado de Fome: a Besta impõe intimidação física ou ruptura discreta da Máscara no alvo.',
+      page: 'p. 207', nocturne: 'Subgrave Fome + Ducking', alchemy: 'Spotlight no PJ (foco fechado)', fer01: ''
+    },
+    {
+      id: 'b02', deck: 'besta', scope: 'both', afeto: 'Horror', pj: '', fac: '',
+      title: 'Crítico Bagunçado — Furtividade ou Arrombamento',
+      cena: 'A fechadura não abre — o batente estala inteiro na sua mão e o som seco ecoa pelo corredor.',
+      regra: 'Crítico Bagunçado físico: atinge o objetivo destruindo o objeto/silêncio ao redor, deixando rastro material impossível de negar.',
+      page: 'p. 207', nocturne: 'SFX Batida / Vidro', alchemy: 'Ping de alerta na cena', fer01: '1C Frame CCTV'
+    },
+    {
+      id: 'b03', deck: 'besta', scope: 'both', afeto: 'Horror', pj: '', fac: '',
+      title: 'Falha Bestial — Compulsão: Fome (d10: 1–3)',
+      cena: 'O pulsar no pescoço da pessoa mais próxima apaga todo o resto da conversa; o sangue quente parece chamar pelo nome.',
+      regra: '-2 dados em toda ação que não leve direto a se alimentar. Termina apenas ao saciar ao menos 1 nível de Fome.',
+      page: 'p. 208', nocturne: 'Fome +1 (pulso cardíaco)', alchemy: 'Borda vermelha sutil no token', fer01: '',
+      res: 'Atraído pela Ressonância mais próxima'
+    },
+    {
+      id: 'b04', deck: 'besta', scope: 'both', afeto: 'Moral', pj: '', fac: '',
+      title: 'Falha Bestial — Compulsão: Dominância (d10: 4–5)',
+      cena: 'A recusa ou dúvida na sala soa como insulto pessoal; você precisa esmagar a autoridade alheia agora.',
+      regra: '-2 dados em qualquer ação que evite disputa ou não imponha superioridade; proibido trabalho em equipe até vencer e humilhar.',
+      page: 'p. 208–209', nocturne: 'Drone grave tenso', alchemy: 'Spotlight de confronto social', fer01: ''
+    },
+    {
+      id: 'b05', deck: 'besta', scope: 'both', afeto: 'Horror', pj: '', fac: '',
+      title: 'Falha Bestial — Compulsão: Dano (d10: 6–7)',
+      cena: 'Não basta resolver nem se alimentar — você quer ouvir algo quebrar, física ou emocionalmente.',
+      regra: '-2 dados em ações que não causem dano físico, social ou destruição de algo precioso a terceiros; termina ao incapacitar/afugentar.',
+      page: 'p. 209', nocturne: 'Saturar ambiência', alchemy: 'Overlay Brasas / Faíscas', fer01: '',
+      macula: 'Alto risco de Mácula (Convicção)'
+    },
+    {
+      id: 'b06', deck: 'besta', scope: 'both', afeto: 'Terror', pj: '', fac: '',
+      title: 'Falha Bestial — Compulsão: Paranoia (d10: 8–9)',
+      cena: 'Cada câmera de esquina, sombra no retrovisor e telefone tocando parece parte de uma armadilha já fechada.',
+      regra: '-2 dados em tudo que não seja recuar e se proteger de ameaças; termina após ~1h em refúgio ou ponto seguro elevado.',
+      page: 'p. 209', nocturne: 'Corte abrupto + estática', alchemy: 'Overlay Névoa densa', fer01: '1C Frame CCTV'
+    },
+    {
+      id: 'b07', deck: 'besta', scope: 'both', afeto: 'Moral', pj: 'nate', fac: '',
+      title: 'Compulsão de Clã — Brujah: Rebelião (d10: 0)',
+      cena: 'As ordens da corte ou o plano prudente da coterie dão nojo na garganta; você vira a mesa contra o status quo.',
+      regra: '-2 dados em todos os testes até contrariar abertamente ordens, expectativas da {{principe}}/{{xerife}} ou do plano atual.',
+      page: 'p. 210', nocturne: 'Trilha tensa (subir 20%)', alchemy: 'Nota rápida de cena', fer01: ''
+    },
+    {
+      id: 'b08', deck: 'besta', scope: 'both', afeto: 'Unheimliche', pj: 'kacey', fac: '',
+      title: 'Compulsão de Clã — Malkaviano: Delírio (d10: 0)',
+      cena: 'Os nomes das máscaras que você vestiu começam a se misturar com presságios impossíveis de ignorar.',
+      regra: '-2 dados em Destreza, Manipulação, Autocontrole, Raciocínio e para resistir a frenesi de terror durante uma cena inteira.',
+      page: 'p. 210', nocturne: 'Acusmática / Voz filtrada', alchemy: 'Overlay Poeira / Desfoque', fer01: '1A Print SMS',
+      frenzy: 'Terror -2 dados pela cena'
+    },
+    {
+      id: 'b09', deck: 'besta', scope: 'both', afeto: 'Moral', pj: 'sasha', fac: '',
+      title: 'Compulsão de Clã — Ventrue: Arrogância (d10: 0)',
+      cena: 'Alguém na sala precisa baixar a cabeça e obedecer sem ser dobrado à força por Dominação.',
+      regra: '-2 dados fora de liderança; dura até que alguém cumpra uma ordem sua sem uso de Disciplinas.',
+      page: 'p. 211', nocturne: 'Silêncio frio (Ducking)', alchemy: 'Spotlight autoritário', fer01: '3A Despacho Camarilla'
+    },
+    {
+      id: 'b10', deck: 'besta', scope: 'both', afeto: 'Terror', pj: '', fac: '',
+      title: 'Frenesi & Teste de Sangue — Fio da Navalha',
+      cena: 'O cheiro metálico de sangue fresco corta o ar gelado; seus caninos descem antes que você decida sacar a arma.',
+      regra: 'Frenesi de Fome (Fome 4+): cheiro/ferida Dif. 2, gosto Dif. 3; falha em Teste de Sangue em Fome 5 = Dif. 4. Resistir: FdV + ⌊Hum/3⌋.',
+      page: 'pp. 219–220', nocturne: 'Fome nível 4–5', alchemy: 'Overlay Pulso Carmesim', fer01: '',
+      frenzy: 'Fome Dif. 2–4 (FdV + ⌊Hum/3⌋)', res: 'Colérica / Sanguínea'
+    },
+
+    // --- DECK 2: 3 PJs (12) ---
+    {
+      id: 'p01', deck: 'pjs', scope: 'both', afeto: 'Terror', pj: 'nate', fac: '',
+      title: 'Nate — Predador Óbvio na Abordagem',
+      cena: 'Antes de você mostrar distintivo ou perguntar qualquer coisa, o segurança dá um passo atrás e a mão dele busca o rádio.',
+      regra: 'Defeito Predador Óbvio (2 pts): humanos temem sua presença predatória; -2 dados em paradas de caça não-físicas.',
+      page: 'p. 189', nocturne: 'Ruído de sala tenso', alchemy: 'Spotlight segurança hostil', fer01: ''
+    },
+    {
+      id: 'p02', deck: 'pjs', scope: 'both', afeto: 'Moral', pj: 'nate', fac: '',
+      title: 'Nate — Convicção vs. Luto dos Caçadores',
+      cena: 'Entre fotografias amassadas e um colete improvisado, o adversário não parece um mercenário — parece um irmão desesperado.',
+      regra: 'Convicção ("proteger inocentes de qualquer dano"): violência letal ou frieza contra civis enlutados gera +1 Mácula.',
+      page: 'pp. 172, 239', nocturne: 'Piano/corda melancólica', alchemy: 'Handout foto pessoal', fer01: '4B Caderno Caçador',
+      macula: '+1 Mácula se violar Convicção'
+    },
+    {
+      id: 'p03', deck: 'pjs', scope: 'both', afeto: 'Unheimliche', pj: 'nate', fac: '',
+      title: 'Nate — Pedra de Toque: Nikki Meza na Linha',
+      cena: 'Nikki liga tarde da noite: um cliente dela citou o mesmo endereço ou nome falso que você está investigando agora.',
+      regra: 'Pedra de Toque (Nikki Meza): envolvê-la traz pista jurídica real, mas expõe sua rotina mortal a rivais ou à SI.',
+      page: 'p. 173', nocturne: 'SFX Telefone vibrando', alchemy: 'Handout conversa SMS', fer01: '1A Print SMS',
+      res: 'Fleumática (exaustão)'
+    },
+    {
+      id: 'p04', deck: 'pjs', scope: 'both', afeto: 'Horror', pj: 'nate', fac: 'Camarilla',
+      title: 'Nate — Perdição Brujah & Desconfiança Pós-Praga',
+      cena: 'Um aliado da Torre provoca sua paciência justamente quando o tempo está curto — e lembra que Brujah traíram a corte.',
+      regra: 'Perdição Brujah: adicione sua Severidade da Perdição (+1) à Dif. para resistir a Frenesi de Fúria. Gasta 1 turno mesmo ao passar.',
+      page: 'pp. 67, 219', nocturne: 'Subgrave + batida seca', alchemy: 'Tag Fúria na cena', fer01: '',
+      frenzy: 'Fúria +1 Dif. (Severidade 1)'
+    },
+    {
+      id: 'p05', deck: 'pjs', scope: 'both', afeto: 'Terror', pj: 'kacey', fac: '',
+      title: 'Kacey — Bloqueio Folclórico na Soleira',
+      cena: 'A porta se abre, a música lá dentro chama, mas seus pés travam no tapete da entrada: ninguém disse "entre" ainda.',
+      regra: 'Defeito Bloqueio Folclórico (1 pt): sem convite explícito para cruzar um limiar, precisa recuar ou gastar 1 pt de Força de Vontade.',
+      page: 'p. 182', nocturne: 'Silêncio abrupto no limiar', alchemy: 'Cena soleira / corredor', fer01: ''
+    },
+    {
+      id: 'p06', deck: 'pjs', scope: 'both', afeto: 'Unheimliche', pj: 'kacey', fac: '',
+      title: 'Kacey — Pedra de Toque: Busca de Melinda Baxter',
+      cena: 'Num mural de poste ou tela de celular desconhecida aparece a foto antiga sua: Melinda ainda paga anúncios procurando por você.',
+      regra: 'Pedra de Toque (Melinda Baxter): teste de Autocontrole se interagir de perto; ignorar aumenta distância emocional.',
+      page: 'p. 173', nocturne: 'Rádio abafado distante', alchemy: 'Handout cartaz Xerox', fer01: '2E Cartaz',
+      res: 'Melancólica (luto)'
+    },
+    {
+      id: 'p07', deck: 'pjs', scope: 'both', afeto: 'Unheimliche', pj: 'kacey', fac: '',
+      title: 'Kacey — Fissura da Máscara de Mil Faces',
+      cena: 'Alguém a chama pelo nome da identidade falsa da semana passada — e você quase responde no tom de voz errado.',
+      regra: 'Sob pressão ou Auspícios/Atores: exige Subterfúgio + Manipulação ou Raciocínio + Etiqueta para sustentar o disfarce sem vacilar.',
+      page: 'pp. 79, 261', nocturne: 'Efeito voz duplicada leve', alchemy: 'Troca rápida de retrato', fer01: '1B Feed/Live'
+    },
+    {
+      id: 'p08', deck: 'pjs', scope: 'both', afeto: 'Moral', pj: 'kacey', fac: '',
+      title: 'Kacey — Convicção ("Os culpados devem ser punidos")',
+      cena: 'A prova cai no seu colo mostrando quem realmente armou a emboscada — mas punir agora destrói a negociação do grupo.',
+      regra: 'Violar a Convicção para poupar um culpado conveniente pesa em +1 Mácula ao fim da noite.',
+      page: 'pp. 172, 239', nocturne: 'Corda grave sustentada', alchemy: 'Spotlight de dilema', fer01: '',
+      macula: '+1 Mácula por omissão'
+    },
+    {
+      id: 'p09', deck: 'pjs', scope: 'both', afeto: 'Moral', pj: 'sasha', fac: '',
+      title: 'Sasha — Perdição Ventrue vs. Convicção Straightedge',
+      cena: 'Todos os vasos disponíveis no salão cheiram a uísque barato e cocaína — o único sangue limpo exige terror ou adrenalina pura.',
+      regra: 'Perdição Ventrue: só aceita sangue carregado de adrenalina (outro sangue exige FdV = 1+Sev. ou vômito). Convicção proíbe álcool/drogas.',
+      page: 'pp. 102, 172', nocturne: 'Baixo abafado de festa', alchemy: 'Overlay fumaça de salão', fer01: '',
+      res: 'Colérica / Sanguínea (adrenalina)'
+    },
+    {
+      id: 'p10', deck: 'pjs', scope: 'both', afeto: 'Unheimliche', pj: 'sasha', fac: '',
+      title: 'Sasha — Espelho de Moses Gardner & Nails',
+      cena: 'Você vê garrafas vazias, dívidas e fúria autodestrutiva na história do inimigo — exatamente o fantasma que levou seus pais e ameaça Nails.',
+      regra: 'Pedra de Toque (Nails): risco de ser usado como isca; confronto com alcoólatra testa Autocontrole ou ativa troca moral.',
+      page: 'pp. 173, 239', nocturne: 'Trilha grave intimista', alchemy: 'Handout recibo/oficina', fer01: '2C Recibo'
+    },
+    {
+      id: 'p11', deck: 'pjs', scope: 'both', afeto: 'Terror', pj: 'sasha', fac: '',
+      title: 'Sasha — Inimigo (Ex-Amante) ou Estigma de Rua',
+      cena: 'Um conhecido do submundo cruza a calçada, reconhece os "X" nas suas mãos e sussurra um nome que ninguém aqui deveria saber.',
+      regra: 'Defeitos Inimigo 1 / Estigma 1: exige Subterfúgio ou Dominação (Compelir) para evitar vazamento imediato de sua Máscara local.',
+      page: 'p. 187', nocturne: 'Sussurros / passo rápido', alchemy: 'Spotlight NPC inesperado', fer01: ''
+    },
+    {
+      id: 'p12', deck: 'pjs', scope: 'both', afeto: 'Moral', pj: 'sasha', fac: 'Camarilla',
+      title: 'Sasha — Vício em Laço & Moeda de Boons',
+      cena: '{{xerife}} lembra que limpar esta bagunça hoje vale um favor formal — mas deixar escapar que busca validação custa status.',
+      regra: 'Boons de corte: sucesso limpo rende Favor Menor da Camarilla em {{cidade}}; falha cobra dívida pessoal na semana seguinte.',
+      page: 'p. 199', nocturne: 'Ambiente frio de escritório', alchemy: 'Handout despacho corte', fer01: '3A Despacho Camarilla'
+    },
+
+    // --- DECK 3: EERIE & SABÁ (8) — STRICTLY OFF-SCREEN / NO COMBAT ---
+    {
+      id: 'e01', deck: 'eerie', scope: 'both', afeto: 'Eerie', pj: '', fac: 'Sabá', offscreen: true,
+      title: 'Corvos em Silêncio Absoluto (Animalismo 2)',
+      cena: 'Sete corvos pousados no fio de alta tensão viram a cabeça ao mesmo tempo seguindo o carro da coterie — sem emitir um único som.',
+      regra: 'Espião animal do Batedor da Trilha de Caim. Auspícios 1 (Sentidos Aguçados) Dif. 3 percebe que os olhos não piscam ao frio.',
+      page: 'p. 244 (Animalismo)', nocturne: 'Corte Eerie 40s (silêncio)', alchemy: 'Overlay Névoa fria', fer01: ''
+    },
+    {
+      id: 'e02', deck: 'eerie', scope: 'auld', afeto: 'Eerie', pj: '', fac: 'Sabá', offscreen: true,
+      title: 'Salto de 40 Segundos no CCTV (Ofuscação 2)',
+      cena: 'O relógio da gravação pula de 23:14:08 direto para 23:14:48; a neve caída no chão antes e depois está intacta, exceto por uma sombra ausente.',
+      regra: 'Falha de ausência pura: o Batedor ignora caçadores mortais e mede o tempo de reação dos Membros. Investigação/Tecnologia Dif. 3.',
+      page: 'p. 260 (Ofuscação)', nocturne: 'Corte Eerie 40s (zumbido)', alchemy: 'Handout Frame CCTV', fer01: '1C Frame CCTV'
+    },
+    {
+      id: 'e03', deck: 'eerie', scope: 'auld', afeto: 'Eerie', pj: '', fac: 'Sabá', offscreen: true,
+      title: 'Geada Limpa nas Vigas Altas (Só Presa Vampirizada)',
+      cena: 'Lá em cima, a dez metros dos caçadores, a geada na viga de aço foi raspada bem acima de onde vocês — e só vocês — pararam.',
+      regra: 'Reconhecimento predatório: ele avaliou Potência do Sangue e rotas de fuga dos Membros para futuro bando (Pack), sem interferir.',
+      page: 'p. 250 (Auspícios)', nocturne: 'Vento metálico agudo', alchemy: 'Overlay Neve / Geada', fer01: ''
+    },
+    {
+      id: 'e04', deck: 'eerie', scope: 'both', afeto: 'Eerie', pj: '', fac: 'Sabá', offscreen: true,
+      title: 'Cães Fitando o Telhado Vazio',
+      cena: 'Dois vira-latas congelam no meio do latido, eriçam o pelo e ficam encarando a cumeeira vazia onde não há ninguém visível.',
+      regra: 'Ameaça oculta em Ofuscação fora de quadro: mantém a cena sem combate; se um PJ subir lá, só encontra o vento gelado.',
+      page: 'p. 260', nocturne: 'Latido abafado + corte seco', alchemy: 'Spotlight telhado vazio', fer01: ''
+    },
+    {
+      id: 'e05', deck: 'eerie', scope: 'both', afeto: 'Eerie', pj: '', fac: '',
+      title: 'Som Acusmático Atrás da Parede / Rádio',
+      cena: 'Entre duas falas no rádio ou além do drywall, entra um ruído de passos lentos medindo a largura da sala — e para quando você respira.',
+      regra: 'Puro Terror acusmático: Prontidão + Raciocínio Dif. 3 revela se o som vem do duto, da transmissão ou do andar de cima.',
+      page: 'p. 119', nocturne: 'Rádio estático + passos', alchemy: 'Ducking -12dB na música', fer01: ''
+    },
+    {
+      id: 'e06', deck: 'eerie', scope: 'auld', afeto: 'Eerie', pj: '', fac: 'Sabá', offscreen: true,
+      title: 'Poeira Limpa no Parapeito da Festa',
+      cena: 'Do lado de fora da janela do último andar, há dois sulcos de dedos limpos na fuligem congelada — voltados para dentro da sala de Isabella.',
+      regra: 'Batedor ignorou os mortais da festa e estudou a entrada da coterie. Subir ou investigar só confirma altura impossível sem corda.',
+      page: 'p. 263 (Potência)', nocturne: 'Vidro vibrando grave', alchemy: 'Overlay Poeira leve', fer01: ''
+    },
+    {
+      id: 'e07', deck: 'eerie', scope: 'both', afeto: 'Eerie', pj: '', fac: '',
+      title: 'Silêncio Súbito da Rua Congelada',
+      cena: 'Por quinze segundos impossíveis, nenhum carro passa na avenida, nenhuma sirene toca e até o zumbido do poste apaga.',
+      regra: 'Suspensão cognitiva (*Dread*): sinaliza virada de cena ou chegada silenciosa de terceiros. Sem rolagem obrigatória.',
+      page: 'p. 121', nocturne: 'Botão Pânico Silêncio / Eerie', alchemy: 'Remover partículas por 10s', fer01: ''
+    },
+    {
+      id: 'e08', deck: 'eerie', scope: 'auld', afeto: 'Horror', pj: '', fac: 'Sabá', offscreen: true, postclimax: true,
+      title: 'Vestígio Pós-Clímax: Tomar Troféus (Kukri)',
+      cena: 'Atrás de uma caçamba longe do confronto, um caçador em fuga jaz exangue — garganta aberta por lâmina curva e dedo indicador decepado.',
+      regra: 'Apenas pós-clímax opcional (Rito da Trilha de Caim): Medicina/Investigação Dif. 2 nota lâmina kukri e ausência de alimentação normal.',
+      page: 'WLD-03 (p. 35)', nocturne: 'Drone horror gélido', alchemy: 'Handout laudo / cena escura', fer01: '2D Laudo IML'
+    },
+
+    // --- DECK 4: 4 FACÇÕES (8) ---
+    {
+      id: 'f01', deck: 'faccoes', scope: 'both', afeto: 'Terror', pj: '', fac: 'Camarilla',
+      title: 'Camarilla — Tabu Digital & Mensageiro Carniçal',
+      cena: 'Um carniçal de terno cinza entrega um envelope sem remetente e avisa que qualquer ligação ou foto sobre isso no celular anula a proteção da corte.',
+      regra: 'Doutrina pós-ECHELON em {{cidade}}: {{principe}} pune rastros digitais com exposição ou caçada de Sangue. Nada de prints sem queimar aparelho.',
+      page: 'p. 51 (Tradições)', nocturne: 'Ambiente tenso minimalista', alchemy: 'Handout cartão papel creme', fer01: '3A Despacho Camarilla'
+    },
+    {
+      id: 'f02', deck: 'faccoes', scope: 'both', afeto: 'Moral', pj: '', fac: 'Camarilla',
+      title: 'Camarilla — A Máscara como Arma',
+      cena: '{{xerife}} deixa claro que, se a coterie hesitar até o amanhecer, uma denúncia anônima da própria corte joga a polícia e os caçadores em cima do problema.',
+      regra: 'Coterie Vehme é descartável se falhar; resolver rápido rende Boons com {{xerife}}, mas expor a corte atrai execução sumária das pontas soltas.',
+      page: 'p. 199 (Vehme)', nocturne: 'Frio metálico / escritório', alchemy: 'Spotlight despacho corte', fer01: '3A Despacho Camarilla'
+    },
+    {
+      id: 'f03', deck: 'faccoes', scope: 'both', afeto: 'Moral', pj: '', fac: 'Anarquistas',
+      title: 'Anarquistas — Desconfiança & Ceticismo da SI',
+      cena: '"A Torre sempre inventa bicho-papão humano para acorrentar neófito" — o contato Anarquista ri do alerta de vigilância como propaganda feudal.',
+      regra: 'Trauma histórico pós-Primeira Inquisição: Persuadir Anarquista a temer a Coalizão sofre +1 Dif. sem prova material concreta.',
+      page: 'p. 166 (Persuasão)', nocturne: 'Guitarra suja / rua abafada', alchemy: 'Handout zine de rua', fer01: '3B Zine Anarquista'
+    },
+    {
+      id: 'f04', deck: 'faccoes', scope: 'both', afeto: 'Terror', pj: '', fac: 'Anarquistas',
+      title: 'Anarquistas — Sweep Territorial de {{barao}}',
+      cena: 'Duas motos desaceleram na esquina piscando farol alto: a ronda do território veio cobrar por que Membros da Camarilla estão caçando ali.',
+      regra: 'Passivo tóxico: {{barao}} não tolera caçadores nem barulho no bairro. Etiqueta/Manha Dif. 3 evita escalada entre seitas.',
+      page: 'p. 161 (Manha)', nocturne: 'Motor distante + vento', alchemy: 'Overlay chuva de rua', fer01: '3B Zine Anarquista'
+    },
+    {
+      id: 'f05', deck: 'faccoes', scope: 'both', afeto: 'Terror', pj: '', fac: 'SI0', si: 0,
+      title: 'SI Nível 0 — Farm Team & Folclore de Internet',
+      cena: 'Um caçador enlutado ergue crucifixo de loja, empunha estaca torta e acredita que lâmpadas UVC de clínica vão transformar vocês em cinzas.',
+      regra: 'Amadores sem vínculo FIRSTLIGHT: prata só é Dano Agravado se PJ tiver Perdição Folclórica; UVC gera só formigamento. Mas o boletim deles pode subir.',
+      page: 'pp. 182, 221', nocturne: 'Zumbido fluorescente UVC', alchemy: 'Spotlight caçador amador', fer01: '4B Caderno Caçador'
+    },
+    {
+      id: 'f06', deck: 'faccoes', scope: 'both', afeto: 'Unheimliche', pj: '', fac: 'SI1', si: 1,
+      title: 'SI Nível 1: Observação — Rastro de "Bella"',
+      cena: 'O celular apreendido ou o canal de stream tem um único acesso anônimo noturno vindo de um bloco de servidores federais com endereço genérico.',
+      regra: 'Algoritmo da Coalizão ativado em Nível 1: metadados de "Bella" (Isabella) começam a cruzar nomes reais, horários de atividade e placas de carro.',
+      page: 'WLD-04 (pp. 111–114)', nocturne: 'Bipe de dados + estática fria', alchemy: 'Handout memorando tarjado', fer01: '4A Memorando SI'
+    },
+    {
+      id: 'f07', deck: 'faccoes', scope: 'both', afeto: 'Terror', pj: '', fac: 'SI1', si: 1,
+      title: 'SI Nível 1: Observação — Mapeamento de Pedras de Toque',
+      cena: 'Num arquivo fragmentado ou foto borrada de teleobjetiva aparece um endereço familiar: não o seu refúgio, mas a esquina do trabalho de uma Pedra de Toque.',
+      regra: 'Analistas da SI inferem idade e vulnerabilidades ligando hábitos de caça *Alleycat* a mortais próximos (Nikki, Melinda ou Nails).',
+      page: 'WLD-04 (p. 113)', nocturne: 'Fome +1 + silêncio seco', alchemy: 'Handout foto + tarja preta', fer01: '4A Memorando SI'
+    },
+    {
+      id: 'f08', deck: 'faccoes', scope: 'both', afeto: 'Horror', pj: '', fac: 'SI0', si: 0,
+      title: 'SI Nível 0 → 1 — Cadáveres & Boletim Policial Anômalo',
+      cena: 'Um rádio da polícia local chia no canal aberto pedindo rabecão e perito criminal especial: encontraram coletes Kevlar e estacas artesanais.',
+      regra: 'Deixar corpos armados ou gravações intactas dispara o gatilho que faz a SAD/Coalizão absorver a Farm Team na semana seguinte.',
+      page: 'p. 363 / WLD-04', nocturne: 'Sirene distante + rádio polícia', alchemy: 'Handout boletim oficial', fer01: '2A Boletim'
+    },
+
+    // --- DECK 5: PULSO 31/12 (6) ---
+    {
+      id: 'r01', deck: 'reveillon', scope: 'auld', afeto: 'Terror', pj: '', fac: '',
+      title: 'TVs na Contagem Regressiva (Pressão Temporal)',
+      cena: 'Em toda vitrine, bar e sala de estar, apresentadores sorridentes repetem quantos minutos faltam para a bola cair — e para o prazo expirar.',
+      regra: 'Sincronize com o Relógio de 31/12 no Nocturne FM (20h → 00h). PJs sentem que cada cena longa consome a última janela segura.',
+      page: 'p. 121 (Ritmo)', nocturne: 'Relógio + TV abafada ao fundo', alchemy: 'Ajustar descrição de cena/hora', fer01: '1B Feed/Live'
+    },
+    {
+      id: 'r02', deck: 'reveillon', scope: 'auld', afeto: 'Terror', pj: '', fac: '',
+      title: 'Atraso Policial de Réveillon (15 Minutos)',
+      cena: 'Uma testemunha disca 911 tremendo; do outro lado, a central avisa que todas as viaturas estão retidas em ocorrências na zona central.',
+      regra: 'Janela fixa da noite de 31/12: qualquer chamado policial ou alarme leva 15 minutos reais até a primeira viatura encostar no local.',
+      page: 'FNT-01 (Cap. 4–5)', nocturne: 'Sirene longe sem se aproximar', alchemy: 'Contador mental 15 min', fer01: '2A Boletim'
+    },
+    {
+      id: 'r03', deck: 'reveillon', scope: 'auld', afeto: 'Terror', pj: '', fac: '',
+      title: 'Feriado Morto (+1 Dif. em Vantagens Ilegais)',
+      cena: 'Seu contato de armas ou falsificação está bêbado numa festa familiar; ninguém atende no primeiro toque nem entrega encomenda rápida.',
+      regra: 'Vantagens de rua/mercado ilegal sofrem +1 de Dificuldade na noite de 31/12 para obter favores ou equipamento fora de hora.',
+      page: 'p. 180 (Vantagens)', nocturne: 'Telefone chamando sem resposta', alchemy: 'Nota de recurso bloqueado', fer01: '1A Print SMS'
+    },
+    {
+      id: 'r04', deck: 'reveillon', scope: 'auld', afeto: 'Horror', pj: '', fac: '',
+      title: 'Fogos Precoces Mascarando Disparos',
+      cena: 'Um rojão explode três quarteirões abaixo e confunde todo mundo na rua — ninguém nota que dois dos estrondos foram calibre pesado.',
+      regra: 'Testes para distinguir tiros de fogos exigem Raciocínio + Prontidão Dif. 3; ajuda a evitar quebra de Máscara imediata na rua.',
+      page: 'p. 159 (Prontidão)', nocturne: 'SFX Estouro / Fogos ao longe', alchemy: 'Overlay Faíscas distantes', fer01: ''
+    },
+    {
+      id: 'r05', deck: 'reveillon', scope: 'auld', afeto: 'Eerie', pj: '', fac: '',
+      title: 'Frio Cortante & Fumaça Sem Fôlego',
+      cena: 'Os mortais sopram nuvens brancas a cada palavra na calçada gelada; ao seu redor, a respiração só sai se você lembrar de simular.',
+      regra: 'Abaixo de zero sem Rubor de Vida ativo: toque frio e ausência de vapor na boca expõem algo errado a observadores próximos (Dif. 2).',
+      page: 'p. 218 (Rubor)', nocturne: 'Vento congelante de inverno', alchemy: 'Overlay Neve / Frio', fer01: ''
+    },
+    {
+      id: 'r06', deck: 'reveillon', scope: 'auld', afeto: 'Moral', pj: '', fac: '',
+      title: '00:00 — Fogos de Meia-Noite & Teste de Remorso',
+      cena: 'O céu estoura em luz colorida sobre fumaça de pólvora e sangue frio no asfalto — um ano novo começa para os vivos, e pesa para quem ficou.',
+      regra: 'Epílogo de 31/12: some 1–2 Máculas por violações de Convicção/mortes e role dados = quadros livres de Humanidade no Teste de Remorso.',
+      page: 'p. 239 (Remorso)', nocturne: 'Fogos 00:00 → Silêncio gradual', alchemy: 'Cena pós-clímax / fade escuro', fer01: '2B Notícia',
+      macula: 'Teste de Remorso (p. 239)'
+    },
+
+    // --- DECK 6: VENCER A UM CUSTO (6) ---
+    {
+      id: 'c01', deck: 'custo', scope: 'both', afeto: 'Horror', pj: '', fac: '',
+      title: 'Vencer a um Custo — Preço no Sangue',
+      cena: 'Você consegue forçar o corpo ou dobrar a situação no último instante, mas sente o estômago esvaziar num gole seco.',
+      regra: 'Falha com ≥1 sucesso (p. 121): ofereça vitória imediata ao jogador em troca de 1 Teste de Sangue extra (ou +1 Fome direto se grave).',
+      page: 'pp. 121, 211', nocturne: 'Fome +1 (pulso rápido)', alchemy: 'Lembrar Teste de Sangue', fer01: ''
+    },
+    {
+      id: 'c02', deck: 'custo', scope: 'both', afeto: 'Moral', pj: '', fac: '',
+      title: 'Vencer a um Custo — Dano ou Exaustão de Vontade',
+      cena: 'A porta cede ou o blefe cola, mas seu ombro estala na quina de aço — ou a tensão drena sua calma até a última gota.',
+      regra: 'Vitória garantida em troca de 2 pts de Dano Superficial (Vitalidade, reduzido à metade antes de marcar) ou 1–2 pts Superficiais em FdV.',
+      page: 'pp. 121, 126', nocturne: 'SFX Impacto seco', alchemy: 'Ajustar marcador na ficha', fer01: ''
+    },
+    {
+      id: 'c03', deck: 'custo', scope: 'both', afeto: 'Terror', pj: '', fac: 'SI1', si: 1,
+      title: 'Vencer a um Custo — Rastro Digital ou Testemunha',
+      cena: 'Você resolve a cena antes que piore, mas só depois nota o LED vermelho da câmera no teto ou o celular alheio baixando depressa.',
+      regra: 'Sucesso sem atraso, porém deixa prova material/digital que aproxima a corte de {{principe}} ou eleva o radar para SI Nível 1.',
+      page: 'p. 121 / WLD-04', nocturne: 'Clique eletrônico agudo', alchemy: 'Handout CCTV ou Print', fer01: '1C Frame CCTV'
+    },
+    {
+      id: 'c04', deck: 'custo', scope: 'both', afeto: 'Moral', pj: '', fac: '',
+      title: 'Vencer a um Custo — Comprometimento Moral (+1 Mácula)',
+      cena: 'Funciona perfeitamente porque você cruza a linha que prometeu não cruzar — e o alvo cala porque entendeu que não há piedade ali.',
+      regra: 'Ofereça vitória seca por intimidação/crueldade em troca de +1 Mácula direta no marcador de Humanidade.',
+      page: 'pp. 121, 239', nocturne: 'Abaixa trilha para grave solo', alchemy: 'Marcar +1 Mácula na ficha', fer01: '',
+      macula: '+1 Mácula negociada'
+    },
+    {
+      id: 'c05', deck: 'custo', scope: 'both', afeto: 'Moral', pj: '', fac: 'Camarilla',
+      title: 'Vencer a um Custo — Dívida Política (Boon Menor)',
+      cena: 'A pista ou a chave do problema aparece na hora certa — cortesia de alguém ligado a {{xerife}} ou {{barao}} que já anota o troco.',
+      regra: 'Desbloqueia a cena sem rolagem extra, criando um Favor Menor (Boon) devido para ser cobrado numa noite futura.',
+      page: 'pp. 121, 199', nocturne: 'Notificação sutil / silêncio', alchemy: 'Registrar laço no FER-02', fer01: '3A Despacho Camarilla'
+    },
+    {
+      id: 'c06', deck: 'custo', scope: 'both', afeto: 'Terror', pj: '', fac: '',
+      title: 'Três Turnos e Fim — Virada de Cena Ágil',
+      cena: 'A troca de golpes e gritos chega ao limite em segundos: sirenes se aproximam, munição acaba ou o alvo tenta romper pela saída lateral.',
+      regra: 'Regra V5 "Three, Two, Done": após ~3 turnos de conflito físico ou social, decida vitória/fuga/rendição em vez de alongar combate tático.',
+      page: 'p. 295', nocturne: 'Mudança de Snapshot / Trilha', alchemy: 'Trocar Cena 16:9 no Alchemy', fer01: ''
+    }
+  ];
+
+  /* ===== ESTADO PERSISTENTE ===== */
+  const DEFAULT_COURT = { cidade: '', principe: '', xerife: '', barao: '' };
+  let state = {
+    scope: 'auld',
+    deck: 'all',
+    pj: 'all',
+    afeto: 'all',
+    fac: 'all',
+    search: '',
+    hideUsed: true,
+    focusMode: false,
+    libOpen: false,
+    court: { ...DEFAULT_COURT },
+    usedIds: [],
+    pinnedIds: [],
+    customCards: [],
+    activeId: null
+  };
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') {
+          state = {
+            ...state,
+            ...parsed,
+            court: { ...DEFAULT_COURT, ...(parsed.court || {}) },
+            usedIds: Array.isArray(parsed.usedIds) ? parsed.usedIds : [],
+            pinnedIds: Array.isArray(parsed.pinnedIds) ? parsed.pinnedIds.slice(0, 3) : [],
+            customCards: Array.isArray(parsed.customCards) ? parsed.customCards : []
+          };
+        }
+      }
+    } catch (_) {}
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        scope: state.scope,
+        deck: state.deck,
+        hideUsed: state.hideUsed,
+        court: state.court,
+        usedIds: state.usedIds,
+        pinnedIds: state.pinnedIds,
+        customCards: state.customCards,
+        activeId: state.activeId
+      }));
+    } catch (_) {}
+  }
+
+  function allCards() {
+    return [...BASE_CARDS, ...state.customCards];
+  }
+
+  /* ===== INTERPOLAÇÃO FNT-02 (SEM INVENTAR CÂNONE) ===== */
+  function escHtml(s) {
+    return String(s ?? '')
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function getCourtTokens() {
+    return {
+      cidade: (state.court.cidade || '').trim() || '[Cidade]',
+      principe: (state.court.principe || '').trim() || '[Príncipe]',
+      xerife: (state.court.xerife || '').trim() || '[Xerife]',
+      barao: (state.court.barao || '').trim() || '[Barão]'
+    };
+  }
+
+  function interpolateText(str, forHtml = false) {
+    const t = getCourtTokens();
+    const raw = String(str || '');
+    if (!forHtml) {
+      return raw
+        .replace(/\{\{cidade\}\}/g, t.cidade)
+        .replace(/\{\{principe\}\}/g, t.principe)
+        .replace(/\{\{xerife\}\}/g, t.xerife)
+        .replace(/\{\{barao\}\}/g, t.barao);
+    }
+    return escHtml(raw)
+      .replace(/\{\{(cidade|principe|xerife|barao)\}\}/g, (_, k) => `<span class="fnt-var">${escHtml(t[k])}</span>`);
+  }
+
+  /* ===== FILTRAGEM ===== */
+  function matchesScope(card, scope) {
+    if (scope === 'all' || card.scope === 'both') return true;
+    return card.scope === scope;
+  }
+
+  function getFilteredPool(ignoreDeck = false, respectHideUsed = true) {
+    const q = state.search.trim().toLowerCase();
+    const usedSet = new Set(state.usedIds);
+    return allCards().filter(c => {
+      if (!matchesScope(c, state.scope)) return false;
+      if (!ignoreDeck && state.deck !== 'all' && c.deck !== state.deck) return false;
+      if (state.pj !== 'all' && c.pj !== state.pj) return false;
+      if (state.afeto !== 'all' && c.afeto !== state.afeto) return false;
+      if (state.fac !== 'all') {
+        if (state.fac === 'SI0' || state.fac === 'SI1') {
+          if (c.fac !== state.fac) return false;
+        } else if (c.fac !== state.fac) return false;
+      }
+      if (respectHideUsed && state.hideUsed && usedSet.has(c.id)) return false;
+      if (q) {
+        const hay = `${c.title} ${interpolateText(c.cena)} ${interpolateText(c.regra)} ${c.page || ''} ${c.nocturne || ''} ${c.alchemy || ''} ${c.fer01 || ''} ${c.res || ''} ${c.frenzy || ''} ${c.macula || ''}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }
+
+  /* ===== AÇÕES ===== */
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => el.classList.remove('show'), 2200);
+  }
+
+  function drawCard() {
+    let pool = getFilteredPool(false, true);
+    if (!pool.length) {
+      const anyMatching = getFilteredPool(false, false);
+      if (anyMatching.length) {
+        showToast('Todas as cartas deste filtro foram usadas — clique em Resetar ou desmarque Ocultar usados.');
+      } else {
+        showToast('Nenhuma carta corresponde aos filtros atuais.');
+      }
+      render();
+      return;
+    }
+    let candidates = pool.filter(c => c.id !== state.activeId);
+    if (!candidates.length) candidates = pool;
+    const picked = candidates[Math.floor(Math.random() * candidates.length)];
+    state.activeId = picked.id;
+    saveState();
+    render();
+  }
+
+  function toggleUsed(id) {
+    const idx = state.usedIds.indexOf(id);
+    if (idx === -1) {
+      state.usedIds.push(id);
+      showToast('Carta marcada como usada');
+      if (state.hideUsed) {
+        saveState();
+        drawCard();
+        return;
+      }
+    } else {
+      state.usedIds.splice(idx, 1);
+      showToast('Carta reaberta');
+    }
+    saveState();
+    render();
+  }
+
+  function togglePin(id) {
+    const idx = state.pinnedIds.indexOf(id);
+    if (idx === -1) {
+      if (state.pinnedIds.length >= 3) state.pinnedIds.shift();
+      state.pinnedIds.push(id);
+      showToast('Carta fixada na fila');
+    } else {
+      state.pinnedIds.splice(idx, 1);
+      showToast('Removida da fila');
+    }
+    saveState();
+    render();
+  }
+
+  function copyCardMarkdown(card) {
+    if (!card) return;
+    const deckObj = DECKS.find(d => d.id === card.deck);
+    const lines = [
+      `### ${deckObj ? deckObj.icon + ' ' : ''}${interpolateText(card.title)}`,
+      `- **Afeto:** ${card.afeto}${card.pj ? ' · **PJ:** ' + card.pj.toUpperCase() : ''}${card.fac ? ' · **Facção:** ' + formatFacLabel(card.fac) : ''}`,
+      `- **Em Cena:** ${interpolateText(card.cena)}`,
+      `- **Gancho V5 (${card.page || 'Corebook V5'}):** ${interpolateText(card.regra)}`
+    ];
+    if (card.res) lines.push(`- **Ressonância:** ${card.res}`);
+    if (card.frenzy) lines.push(`- **Frenesi:** ${card.frenzy}`);
+    if (card.macula) lines.push(`- **Mácula:** ${card.macula}`);
+    const syn = [
+      card.nocturne ? `Nocturne FM: ${card.nocturne}` : '',
+      card.alchemy ? `Alchemy VTT: ${card.alchemy}` : '',
+      card.fer01 ? `FER-01: ${card.fer01}` : ''
+    ].filter(Boolean);
+    if (syn.length) lines.push(`- **Mesa:** ${syn.join(' | ')}`);
+    const md = lines.join('\n');
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(md).then(() => showToast('Markdown copiado p/ Alchemy Journal!')).catch(() => fallbackCopy(md));
+    } else {
+      fallbackCopy(md);
+    }
+  }
+
+  function fallbackCopy(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); showToast('Markdown copiado p/ Alchemy Journal!'); }
+    catch (_) { showToast('Não foi possível copiar automaticamente'); }
+    document.body.removeChild(ta);
+  }
+
+  function formatFacLabel(fac) {
+    if (fac === 'SI0') return 'SI Nível 0 · Farm Team';
+    if (fac === 'SI1') return 'SI Nível 1 · Observação';
+    return fac;
+  }
+
+  function afetoClass(af) {
+    const m = { Terror: 'b-af-terror', Horror: 'b-af-horror', Unheimliche: 'b-af-unheimliche', Eerie: 'b-af-eerie', Moral: 'b-af-moral' };
+    return m[af] || 'b-af-moral';
+  }
+
+  /* ===== RENDERIZAÇÃO ===== */
+  function renderDecks() {
+    const grid = document.getElementById('deckGrid');
+    const basePool = getFilteredPool(true, true);
+    const totalAll = getFilteredPool(true, false).length;
+
+    let html = `
+      <button type="button" class="deck-btn deck-all ${state.deck === 'all' ? 'active' : ''}" data-deck="all">
+        <span style="font-size:12px;font-weight:700;">⚡ Todos os Baralhos</span>
+        <span class="deck-cnt"><span class="deck-kbd">[0]</span> ${basePool.length}/${totalAll}</span>
+      </button>
+    `;
+
+    DECKS.forEach(d => {
+      const avail = basePool.filter(c => c.deck === d.id).length;
+      const tot = getFilteredPool(true, false).filter(c => c.deck === d.id).length;
+      html += `
+        <button type="button" class="deck-btn ${state.deck === d.id ? 'active' : ''}" data-deck="${d.id}">
+          <div class="deck-top">
+            <span class="deck-name">${d.icon} ${escHtml(d.label)}</span>
+            <span class="deck-kbd">[${d.key}]</span>
+          </div>
+          <span class="deck-cnt">${avail}/${tot} disp.</span>
+        </button>
+      `;
+    });
+    grid.innerHTML = html;
+    grid.querySelectorAll('[data-deck]').forEach(btn => btn.addEventListener('click', () => {
+      state.deck = btn.dataset.deck;
+      const pool = getFilteredPool(false, true);
+      if (pool.length && !pool.some(c => c.id === state.activeId)) {
+        state.activeId = pool[0].id;
+      }
+      saveState();
+      render();
+    }));
+  }
+
+  function renderQueue() {
+    const strip = document.getElementById('queueStrip');
+    const cards = allCards();
+    const pinned = state.pinnedIds.map(id => cards.find(c => c.id === id)).filter(Boolean);
+    let html = `<span class="queue-lbl">📌 Fixadas (${pinned.length}/3)</span>`;
+    if (!pinned.length) {
+      html += `<span style="font-size:11px;color:var(--ink-dim);">Use "Fixar (P)" na carta para montar até 3 ganchos prontos para a cena.</span>`;
+    } else {
+      pinned.forEach(c => {
+        const t = interpolateText(c.title);
+        html += `
+          <span class="pin-pill">
+            <button type="button" class="pin-go" data-go-card="${c.id}" title="${escHtml(t)}">${escHtml(t)}</button>
+            <button type="button" class="pin-x" data-unpin="${c.id}" aria-label="Desafixar">×</button>
+          </span>
+        `;
+      });
+    }
+    strip.innerHTML = html;
+    strip.querySelectorAll('[data-go-card]').forEach(b => b.addEventListener('click', () => {
+      state.activeId = b.dataset.goCard;
+      saveState();
+      render();
+    }));
+    strip.querySelectorAll('[data-unpin]').forEach(b => b.addEventListener('click', () => togglePin(b.dataset.unpin)));
+  }
+
+  function renderLibrary() {
+    const list = document.getElementById('libList');
+    const pool = getFilteredPool(false, false);
+    const usedSet = new Set(state.usedIds);
+    document.getElementById('libCount').textContent = pool.length;
+    document.getElementById('libArrow').textContent = state.libOpen ? '▾' : '▸';
+    list.classList.toggle('open', state.libOpen);
+    if (!state.libOpen) return;
+
+    if (!pool.length) {
+      list.innerHTML = `<div style="font-size:11px;color:var(--ink-dim);padding:6px;">Nenhuma carta neste filtro.</div>`;
+      return;
+    }
+    list.innerHTML = pool.map(c => {
+      const d = DECKS.find(x => x.id === c.deck);
+      const isCur = c.id === state.activeId;
+      const isUsed = usedSet.has(c.id);
+      return `
+        <button type="button" class="lib-item ${isCur ? 'current' : ''} ${isUsed ? 'is-used' : ''}" data-pick="${c.id}">
+          <span class="lib-title">${d ? d.icon : ''} ${escHtml(interpolateText(c.title))}</span>
+          <span style="font-family:var(--font-mono);font-size:9.5px;color:var(--ink-dim);flex-shrink:0;">${isUsed ? '✓' : escHtml(c.afeto.slice(0,3))}</span>
+        </button>
+      `;
+    }).join('');
+    list.querySelectorAll('[data-pick]').forEach(b => b.addEventListener('click', () => {
+      state.activeId = b.dataset.pick;
+      saveState();
+      render();
+    }));
+  }
+
+  function renderActiveCard() {
+    const el = document.getElementById('activeCard');
+    const availPool = getFilteredPool(false, true);
+    const allFiltered = getFilteredPool(false, false);
+    document.getElementById('poolStat').textContent = `${availPool.length} disponíveis · ${allFiltered.length} no filtro`;
+
+    let card = allCards().find(c => c.id === state.activeId);
+    if (!card || !allFiltered.some(c => c.id === card.id)) {
+      card = availPool[0] || allFiltered[0] || null;
+      state.activeId = card ? card.id : null;
+    }
+
+    if (!card) {
+      el.classList.remove('is-used-card');
+      el.innerHTML = `
+        <div style="text-align:center;padding:24px 12px;color:var(--ink-muted);">
+          <div style="font-size:14px;font-weight:700;color:var(--ink);margin-bottom:6px;">Nenhuma carta visível neste filtro</div>
+          <div style="font-size:12px;">Ajuste o escopo, limpe os filtros ou clique em <strong>↺ Resetar</strong> para reabrir cartas usadas.</div>
+        </div>
+      `;
+      return;
+    }
+
+    const usedSet = new Set(state.usedIds);
+    const isUsed = usedSet.has(card.id);
+    const isPinned = state.pinnedIds.includes(card.id);
+    const deckObj = DECKS.find(d => d.id === card.deck);
+
+    el.classList.toggle('is-used-card', isUsed);
+
+    let facBadge = '';
+    if (card.fac === 'SI0') facBadge = `<span class="badge b-si0">SI Nível 0 · Farm Team</span>`;
+    else if (card.fac === 'SI1') facBadge = `<span class="badge b-si1">SI Nível 1 · Observação</span>`;
+    else if (card.fac) facBadge = `<span class="badge">${escHtml(card.fac)}</span>`;
+
+    const pills = [];
+    if (card.res) pills.push(`<span class="v5-pill">🩸 <strong>Ressonância:</strong> ${escHtml(card.res)}</span>`);
+    if (card.frenzy) pills.push(`<span class="v5-pill">🔥 <strong>Frenesi:</strong> ${escHtml(card.frenzy)}</span>`);
+    if (card.macula) pills.push(`<span class="v5-pill">⚖️ <strong>Mácula:</strong> ${escHtml(card.macula)}</span>`);
+
+    el.innerHTML = `
+      <div class="badge-row">
+        <span class="badge b-deck">${deckObj ? deckObj.icon + ' ' + escHtml(deckObj.label) : ''}</span>
+        <span class="badge ${afetoClass(card.afeto)}">${escHtml(card.afeto)}</span>
+        ${card.pj ? `<span class="badge">PJ: ${escHtml(card.pj.toUpperCase())}</span>` : ''}
+        ${facBadge}
+        ${card.offscreen ? `<span class="badge b-offscreen">Fora de Quadro · Sem Combate</span>` : ''}
+        ${card.postclimax ? `<span class="badge">Pós-Clímax Opcional</span>` : ''}
+        ${card.custom ? `<span class="badge">Própria</span>` : ''}
+        ${isUsed ? `<span class="badge" style="color:var(--sodium);">✓ Usada</span>` : ''}
+      </div>
+
+      <h2 class="card-title-main">${interpolateText(card.title, true)}</h2>
+
+      ${pills.length ? `<div class="pills-row">${pills.join('')}</div>` : ''}
+
+      <div class="blk blk-cena">
+        <div class="blk-label"><span>🎬 Em Cena</span></div>
+        <div class="blk-text">${interpolateText(card.cena, true)}</div>
+      </div>
+
+      <div class="blk blk-v5">
+        <div class="blk-label">
+          <span>⚖️ Gancho V5</span>
+          ${card.page ? `<span class="page-ref">${escHtml(card.page)}</span>` : ''}
+        </div>
+        <div class="blk-text">${interpolateText(card.regra, true)}</div>
+      </div>
+
+      <div class="synergy-row">
+        ${card.nocturne ? `<span class="syn-chip">🎧 <b>Nocturne:</b> ${escHtml(card.nocturne)}</span>` : ''}
+        ${card.alchemy ? `<span class="syn-chip">🎭 <b>Alchemy:</b> ${escHtml(card.alchemy)}</span>` : ''}
+        ${card.fer01 ? `<span class="syn-chip">🗂️ <b>FER-01:</b> ${escHtml(card.fer01)}</span>` : ''}
+      </div>
+
+      <div class="card-actions">
+        <div class="card-actions-left">
+          <button type="button" class="btn btn-sm ${isUsed ? '' : 'btn-primary'}" id="btnCardUsed">${isUsed ? '↺ Reabrir (U)' : '✓ Usado (U)'}</button>
+          <button type="button" class="btn btn-sm ${isPinned ? 'active-tool' : ''}" id="btnCardPin">${isPinned ? '📌 Fixada (P)' : '📌 Fixar (P)'}</button>
+          <button type="button" class="btn btn-sm" id="btnCardCopy">📋 Copiar MD (C)</button>
+        </div>
+        <div class="card-actions-right">
+          ${card.custom ? `<button type="button" class="btn btn-sm btn-ghost" id="btnCardDelete" style="color:#d98b91;">Excluir</button>` : ''}
+        </div>
+      </div>
+    `;
+
+    document.getElementById('btnCardUsed').addEventListener('click', () => toggleUsed(card.id));
+    document.getElementById('btnCardPin').addEventListener('click', () => togglePin(card.id));
+    document.getElementById('btnCardCopy').addEventListener('click', () => copyCardMarkdown(card));
+    const delBtn = document.getElementById('btnCardDelete');
+    if (delBtn) {
+      delBtn.addEventListener('click', () => {
+        state.customCards = state.customCards.filter(x => x.id !== card.id);
+        state.pinnedIds = state.pinnedIds.filter(id => id !== card.id);
+        state.usedIds = state.usedIds.filter(id => id !== card.id);
+        state.activeId = null;
+        saveState();
+        render();
+        showToast('Carta personalizada excluída');
+      });
+    }
+  }
+
+  function syncTopControls() {
+    document.querySelectorAll('[data-scope]').forEach(b => b.classList.toggle('active', b.dataset.scope === state.scope));
+    document.querySelectorAll('[data-pj]').forEach(b => b.classList.toggle('active', b.dataset.pj === state.pj));
+    document.querySelectorAll('[data-af]').forEach(b => b.classList.toggle('active', b.dataset.af === state.afeto));
+    document.querySelectorAll('[data-fac]').forEach(b => b.classList.toggle('active', b.dataset.fac === state.fac));
+    document.getElementById('chkHideUsed').checked = state.hideUsed;
+    document.body.classList.toggle('focus-mode', state.focusMode);
+    document.getElementById('btnFocusMode').classList.toggle('active-tool', state.focusMode);
+    document.getElementById('fntCidade').value = state.court.cidade || '';
+    document.getElementById('fntPrincipe').value = state.court.principe || '';
+    document.getElementById('fntXerife').value = state.court.xerife || '';
+    document.getElementById('fntBarao').value = state.court.barao || '';
+  }
+
+  function render() {
+    syncTopControls();
+    renderDecks();
+    renderQueue();
+    renderLibrary();
+    renderActiveCard();
+  }
+
+  /* ===== EVENTOS ===== */
+  function bindEvents() {
+    document.querySelectorAll('[data-scope]').forEach(btn => btn.addEventListener('click', () => {
+      state.scope = btn.dataset.scope;
+      saveState();
+      drawCard();
+    }));
+
+    document.querySelectorAll('[data-pj]').forEach(btn => btn.addEventListener('click', () => {
+      state.pj = btn.dataset.pj;
+      if (state.pj !== 'all' && state.deck !== 'pjs' && state.deck !== 'all') state.deck = 'all';
+      render();
+    }));
+
+    document.querySelectorAll('[data-af]').forEach(btn => btn.addEventListener('click', () => {
+      state.afeto = btn.dataset.af;
+      render();
+    }));
+
+    document.querySelectorAll('[data-fac]').forEach(btn => btn.addEventListener('click', () => {
+      state.fac = btn.dataset.fac;
+      render();
+    }));
+
+    document.getElementById('inpSearch').addEventListener('input', e => {
+      state.search = e.target.value;
+      render();
+    });
+
+    document.getElementById('chkHideUsed').addEventListener('change', e => {
+      state.hideUsed = e.target.checked;
+      saveState();
+      render();
+    });
+
+    document.getElementById('btnResetFilters').addEventListener('click', () => {
+      state.deck = 'all'; state.pj = 'all'; state.afeto = 'all'; state.fac = 'all'; state.search = '';
+      document.getElementById('inpSearch').value = '';
+      saveState();
+      render();
+    });
+
+    document.getElementById('btnResetSession').addEventListener('click', () => {
+      state.usedIds = [];
+      saveState();
+      render();
+      showToast('Todas as cartas da sessão foram reabertas');
+    });
+
+    document.getElementById('btnDraw').addEventListener('click', drawCard);
+
+    document.getElementById('btnToggleLib').addEventListener('click', () => {
+      state.libOpen = !state.libOpen;
+      renderLibrary();
+    });
+
+    // FNT-02 Corte drawer
+    const courtDrawer = document.getElementById('courtDrawer');
+    const guideDrawer = document.getElementById('guideDrawer');
+    document.getElementById('btnToggleCourt').addEventListener('click', () => {
+      guideDrawer.classList.remove('open');
+      courtDrawer.classList.toggle('open');
+      document.getElementById('btnToggleCourt').classList.toggle('active-tool', courtDrawer.classList.contains('open'));
+      document.getElementById('btnToggleGuide').classList.remove('active-tool');
+    });
+    document.getElementById('btnCloseCourt').addEventListener('click', () => {
+      courtDrawer.classList.remove('open');
+      document.getElementById('btnToggleCourt').classList.remove('active-tool');
+    });
+    document.getElementById('btnSaveCourt').addEventListener('click', () => {
+      state.court = {
+        cidade: document.getElementById('fntCidade').value.trim(),
+        principe: document.getElementById('fntPrincipe').value.trim(),
+        xerife: document.getElementById('fntXerife').value.trim(),
+        barao: document.getElementById('fntBarao').value.trim()
+      };
+      saveState();
+      render();
+      courtDrawer.classList.remove('open');
+      document.getElementById('btnToggleCourt').classList.remove('active-tool');
+      showToast('Variáveis FNT-02 aplicadas às cartas');
+    });
+    document.getElementById('btnClearCourt').addEventListener('click', () => {
+      state.court = { ...DEFAULT_COURT };
+      saveState();
+      render();
+      showToast('Campos FNT-02 retornaram aos marcadores neutros');
+    });
+
+    // Guia drawer
+    document.getElementById('btnToggleGuide').addEventListener('click', () => {
+      courtDrawer.classList.remove('open');
+      guideDrawer.classList.toggle('open');
+      document.getElementById('btnToggleGuide').classList.toggle('active-tool', guideDrawer.classList.contains('open'));
+      document.getElementById('btnToggleCourt').classList.remove('active-tool');
+    });
+    document.getElementById('btnCloseGuide').addEventListener('click', () => {
+      guideDrawer.classList.remove('open');
+      document.getElementById('btnToggleGuide').classList.remove('active-tool');
+    });
+
+    // Modo Foco
+    const toggleFocus = () => {
+      state.focusMode = !state.focusMode;
+      render();
+    };
+    document.getElementById('btnFocusMode').addEventListener('click', toggleFocus);
+    document.getElementById('btnExitFocus').addEventListener('click', toggleFocus);
+
+    // Modal + Novo Gatilho
+    const newModal = document.getElementById('newModal');
+    const closeNew = () => newModal.classList.remove('open');
+    document.getElementById('btnOpenNew').addEventListener('click', () => {
+      newModal.classList.add('open');
+      document.getElementById('nTitle').focus();
+    });
+    document.getElementById('btnCloseNew').addEventListener('click', closeNew);
+    document.getElementById('btnCancelNew').addEventListener('click', closeNew);
+    newModal.addEventListener('click', e => { if (e.target === newModal) closeNew(); });
+
+    document.getElementById('btnSaveNew').addEventListener('click', () => {
+      const title = document.getElementById('nTitle').value.trim();
+      const cena = document.getElementById('nCena').value.trim();
+      const regra = document.getElementById('nRegra').value.trim();
+      if (!title || !cena || !regra) {
+        showToast('Preencha Título, Em Cena e Gancho V5.');
+        return;
+      }
+      const fac = document.getElementById('nFac').value;
+      const card = {
+        id: 'cust_' + Date.now().toString(36),
+        custom: true,
+        deck: document.getElementById('nDeck').value,
+        scope: document.getElementById('nScope').value,
+        afeto: document.getElementById('nAfeto').value,
+        pj: document.getElementById('nPj').value,
+        fac,
+        si: fac === 'SI0' ? 0 : (fac === 'SI1' ? 1 : undefined),
+        offscreen: fac === 'Sabá',
+        title,
+        cena,
+        regra,
+        page: document.getElementById('nPage').value.trim(),
+        nocturne: document.getElementById('nNocturne').value.trim(),
+        alchemy: document.getElementById('nAlchemy').value.trim(),
+        fer01: document.getElementById('nFer01').value.trim(),
+        res: document.getElementById('nRes').value.trim(),
+        frenzy: document.getElementById('nFrenzy').value.trim()
+      };
+      state.customCards.push(card);
+      state.activeId = card.id;
+      if (state.scope !== 'all' && card.scope !== 'both' && card.scope !== state.scope) state.scope = 'all';
+      saveState();
+      closeNew();
+      ['nTitle','nCena','nRegra','nPage','nNocturne','nAlchemy','nFer01','nRes','nFrenzy'].forEach(id => { document.getElementById(id).value = ''; });
+      render();
+      showToast('Novo micro-gatilho salvo!');
+    });
+
+    // Exportar / Importar JSON
+    document.getElementById('btnExportJson').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify({ version: 1, court: state.court, customCards: state.customCards }, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'fer05-micro-gatilhos-v5.json';
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast('Backup JSON exportado');
+    });
+
+    const fileInp = document.getElementById('inpImportFile');
+    document.getElementById('btnImportJson').addEventListener('click', () => fileInp.click());
+    fileInp.addEventListener('change', e => {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(String(reader.result || '{}'));
+          if (data.court) state.court = { ...DEFAULT_COURT, ...data.court };
+          if (Array.isArray(data.customCards)) {
+            const ids = new Set(state.customCards.map(c => c.id));
+            data.customCards.forEach(c => {
+              if (c && c.id && c.title && !ids.has(c.id)) state.customCards.push({ ...c, custom: true });
+            });
+          }
+          saveState();
+          render();
+          showToast('Backup JSON importado!');
+        } catch (_) {
+          showToast('Arquivo JSON inválido');
+        }
+      };
+      reader.readAsText(f);
+      fileInp.value = '';
+    });
+
+    // Atalhos globais (TDAH 1-clique)
+    document.addEventListener('keydown', e => {
+      const tag = (e.target && e.target.tagName || '').toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || tag === 'select' || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.code === 'Space') { e.preventDefault(); drawCard(); }
+      else if (e.key === '0') { state.deck = 'all'; saveState(); render(); }
+      else if (e.key >= '1' && e.key <= '6') {
+        state.deck = DECKS[Number(e.key) - 1].id;
+        saveState();
+        drawCard();
+      }
+      else if (e.key.toLowerCase() === 'u' && state.activeId) toggleUsed(state.activeId);
+      else if (e.key.toLowerCase() === 'p' && state.activeId) togglePin(state.activeId);
+      else if (e.key.toLowerCase() === 'f') toggleFocus();
+      else if (e.key.toLowerCase() === 'c' && state.activeId) {
+        const card = allCards().find(x => x.id === state.activeId);
+        if (card) copyCardMarkdown(card);
+      }
+      else if (e.key === 'Escape') closeNew();
+    });
+  }
+
+  loadState();
+  bindEvents();
+  render();
+  if (!state.activeId) drawCard();
+})();
+</script>
+</body>
+</html>

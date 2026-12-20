@@ -1,0 +1,5 @@
+/src-tauri/target/
+/nocturne-fm-v2-preview.html
+*.log
+.DS_Store
+Thumbs.db

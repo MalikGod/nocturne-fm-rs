@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<title>Nocturne FM · Mini-Deck 4×4</title>
+<link rel="icon" type="image/png" href="assets/icon.png" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%; background: #08080a; color: #ebe5da; overflow: hidden; user-select: none;
+    font-family: "Segoe UI Variable Text", "Segoe UI", sans-serif;
+    border: 1px solid rgba(255,255,255,0.12); border-radius: 10px;
+  }
+  .bar {
+    height: 34px; padding: 0 10px; background: #121219; border-bottom: 1px solid rgba(255,255,255,0.08);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .bar-l { display: inline-flex; align-items: center; gap: 7px; font-family: "Cascadia Mono", Consolas, monospace; font-size: 10px; font-weight: 700; letter-spacing: 0.08em; color: #928d83; }
+  .bar-l img { width: 16px; height: 16px; image-rendering: pixelated; }
+  .bar-r { display: flex; gap: 5px; }
+  .tbtn {
+    border: 1px solid rgba(255,255,255,0.12); background: #0b0b10; color: #ebe5da;
+    border-radius: 4px; padding: 2px 7px; font-size: 10px; font-weight: 700; cursor: pointer;
+  }
+  .tbtn.on { border-color: #d7aa6b; color: #d7aa6b; }
+  .grid { padding: 10px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; height: calc(100% - 34px); }
+  .key {
+    position: relative; border-radius: 9px; border: 1px solid #2b2b37; border-top-color: rgba(255,255,255,0.13);
+    background: linear-gradient(180deg, #1b1b24 0%, #101016 100%); color: #ebe5da;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
+    cursor: pointer; box-shadow: 0 3px 0 #050507; transition: transform 0.07s ease, border-color 0.12s ease;
+  }
+  .key:active { transform: translateY(2px) scale(0.96); box-shadow: 0 1px 0 #050507; }
+  .key.active { border-color: #d7aa6b; background: linear-gradient(180deg, #271f14 0%, #15100a 100%); }
+  .key.danger { border-color: rgba(209,38,60,0.75); background: linear-gradient(180deg, #271219 0%, #140a0e 100%); }
+  .k-led { position: absolute; top: 6px; right: 6px; width: 6px; height: 6px; border-radius: 50%; background: #34343f; }
+  .key.active .k-led { background: #d7aa6b; box-shadow: 0 0 6px rgba(215,170,107,0.8); }
+  .key.danger .k-led { background: #d1263c; box-shadow: 0 0 6px rgba(209,38,60,0.8); }
+  .k-hk { position: absolute; top: 5px; left: 6px; font-family: "Cascadia Mono", Consolas, monospace; font-size: 8.5px; color: #6c6860; }
+  .ico { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .k-lbl { font-size: 10px; font-weight: 700; max-width: 90%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+</style>
+</head>
+<body>
+<div class="bar" data-tauri-drag-region>
+  <span class="bar-l"><img src="assets/icon.png" alt="" /> MINI-DECK · 4×4</span>
+  <div class="bar-r">
+    <button type="button" class="tbtn on" id="btnPin">PIN</button>
+    <button type="button" class="tbtn" id="btnClose">×</button>
+  </div>
+</div>
+<div class="grid" id="deckGrid"></div>
+<script src="bridge.js"></script>
+<script src="deck.js"></script>
+</body>
+</html>
