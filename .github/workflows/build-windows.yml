@@ -40,13 +40,8 @@ jobs:
         with:
           workspaces: src-tauri -> target
 
-      - name: Install prebuilt Tauri CLI v2
-        uses: taiki-e/install-action@v2
-        with:
-          tool: cargo-tauri
-
       - name: Build Nocturne FM (Tauri v2 Release)
-        run: cargo tauri build --bundles nsis
+        run: npx --yes @tauri-apps/cli@2 build --bundles nsis
 
       - name: Stage portable EXE and installer
         shell: pwsh
