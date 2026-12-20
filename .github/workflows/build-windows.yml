@@ -2,7 +2,7 @@ name: Build Nocturne FM (Windows 11 x64)
 
 on:
   push:
-    branches: [main]
+    branches: [main, feat/nocturne-v2]
   workflow_dispatch:
 
 permissions:
