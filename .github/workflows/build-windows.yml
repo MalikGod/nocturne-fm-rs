@@ -41,7 +41,9 @@ jobs:
           workspaces: src-tauri -> target
 
       - name: Install prebuilt Tauri CLI v2
-        uses: taiki-e/install-action@cargo-tauri
+        uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-tauri
 
       - name: Build Nocturne FM (Tauri v2 Release)
         run: cargo tauri build --bundles nsis
