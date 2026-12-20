@@ -10,15 +10,27 @@ permissions:
 
 jobs:
   build-windows:
-    runs-on: windows-2022
+    runs-on: windows-latest
     env:
-      CMAKE_GENERATOR: "Visual Studio 17 2022"
       CMAKE_POLICY_VERSION_MINIMUM: "3.5"
       RUST_BACKTRACE: "1"
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Auto-detect Visual Studio generator for CMake
+        shell: pwsh
+        run: |
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          if (Test-Path $vswhere) {
+            $ver = & $vswhere -latest -products * -property installationVersion
+            $major = ($ver -split '\.')[0]
+            Write-Host "Detected Visual Studio major=$major ($ver)"
+            if ($major -eq "17") { "CMAKE_GENERATOR=Visual Studio 17 2022" | Out-File -FilePath $env:GITHUB_ENV -Append }
+            elseif ($major -eq "18") { "CMAKE_GENERATOR=Visual Studio 18 2026" | Out-File -FilePath $env:GITHUB_ENV -Append }
+          }
+          cmake --version
 
       - name: Setup Rust stable
         uses: dtolnay/rust-toolchain@stable
