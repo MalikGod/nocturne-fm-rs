@@ -3904,10 +3904,11 @@
     const st = document.getElementById('stageStatus');
     try {
       st.textContent = 'Copiando PNG...';
-      const canvas = await renderArtifactToCanvas(2);
-      const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
       if (navigator.clipboard && window.ClipboardItem) {
-        await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+        const blobPromise = renderArtifactToCanvas(2).then(
+          canvas => new Promise((res, rej) => canvas.toBlob(b => b ? res(b) : rej(new Error('Falha PNG')), 'image/png'))
+        );
+        await navigator.clipboard.write([new ClipboardItem({ 'image/png': blobPromise })]);
         st.textContent = 'PNG copiado para a área de transferência';
         showToast('PNG copiado — cole direto no Discord');
       } else throw new Error('ClipboardItem indisponível');

@@ -40,33 +40,33 @@ jobs:
         with:
           workspaces: src-tauri -> target
 
-      - name: Build Nocturne FM (Tauri v2 Release)
+      - name: Build Nocturne - TTRPG Solutions (Tauri v2 Release)
         run: npx --yes @tauri-apps/cli@2 build --bundles nsis
 
       - name: Stage portable EXE and installer
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path dist-win11 | Out-Null
-          Copy-Item "src-tauri\target\release\nocturne-fm-rs.exe" "dist-win11\Nocturne-FM-Win11-x64.exe"
+          Copy-Item "src-tauri\target\release\nocturne-fm-rs.exe" "dist-win11\Nocturne-TTRPG-Solutions-Win11-x64.exe"
           Copy-Item "src-tauri\target\release\bundle\nsis\*.exe" "dist-win11\" -ErrorAction SilentlyContinue
           Get-ChildItem dist-win11
 
       - name: Upload Windows 11 Build Artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: Nocturne-FM-Win11-x64
+          name: Nocturne-TTRPG-Solutions-Win11-x64
           path: dist-win11/*.exe
 
       - name: Publish Latest Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: latest-win11
-          name: "Nocturne FM v2.1 (Rust · Windows 11 x64)"
+          name: "Nocturne - TTRPG Solutions v2.2 (Rust · Windows 11 x64)"
           body: |
-            Build automático em **Rust + Tauri v2** (WebView2 nativo + Songbird 0.6.1 DAVE E2EE + System Tray + UI Neo-Gótico DAW Bento).
+            Build automático em **Rust + Tauri v2** (WebView2 nativo + Songbird 0.6.1 DAVE E2EE + Servidor Local de Áudio HTTP 206 + System Tray + UI Neo-Gótico DAW Bento).
 
-            - **Executável portátil:** `Nocturne-FM-Win11-x64.exe` (basta rodar direto!)
-            - **Instalador Windows:** `Nocturne FM_*_x64-setup.exe`
-            - Seus dados salvos em `%APPDATA%\nocturne-fm\nocturne-config.json` são preservados automaticamente.
+            - **Instalador Windows 11 (Recomendado):** `Nocturne - TTRPG Solutions_2.2.0_x64-setup.exe` (instala no Menu Iniciar e permite fixar na barra de tarefas)
+            - **Executável portátil:** `Nocturne-TTRPG-Solutions-Win11-x64.exe`
+            - Seus dados salvos em `%APPDATA%\nocturne-fm\nocturne-config.json` (incluindo token Discord e favoritos YouTube) são preservados automaticamente.
           files: dist-win11/*.exe
           make_latest: true

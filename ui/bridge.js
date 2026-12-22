@@ -4,7 +4,7 @@
   const hasTauri = Boolean(window.__TAURI__ && window.__TAURI__.core);
   const invoke = hasTauri ? window.__TAURI__.core.invoke : null;
   const listen = hasTauri && window.__TAURI__.event ? window.__TAURI__.event.listen : null;
-  const bc = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('nocturne-fm-rs-v2') : null;
+  const bc = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('nocturne-fm-rs-v22') : null;
 
   let pcmWs = null;
   let pcmPort = 0;
@@ -37,7 +37,7 @@
       if (hasTauri) {
         try { return await invoke('get_config'); } catch { return {}; }
       }
-      try { return JSON.parse(localStorage.getItem('nocturne_rs_cfg') || '{}'); } catch { return {}; }
+      try { return JSON.parse(localStorage.getItem('nocturne_rs_v22_cfg') || '{}'); } catch { return {}; }
     },
 
     async saveConfig(patch) {
@@ -46,8 +46,43 @@
       }
       const cur = await this.getConfig();
       const merged = Object.assign({}, cur, patch);
-      try { localStorage.setItem('nocturne_rs_cfg', JSON.stringify(merged)); } catch {}
+      try { localStorage.setItem('nocturne_rs_v22_cfg', JSON.stringify(merged)); } catch {}
       return merged;
+    },
+
+    async pickAudioFiles(multi = false) {
+      if (hasTauri) {
+        try { return await invoke('pick_audio_files', { multi }); } catch { return []; }
+      }
+      return new Promise((resolve) => {
+        const inp = document.getElementById('hiddenAudioPicker');
+        if (!inp) return resolve([]);
+        let settled = false;
+        const finish = (list) => {
+          if (settled) return;
+          settled = true;
+          inp.removeEventListener('cancel', onCancel);
+          resolve(list);
+        };
+        const onCancel = () => finish([]);
+        inp.value = '';
+        inp.multiple = multi;
+        inp.onchange = () => {
+          const list = Array.from(inp.files || []).map(f => ({
+            name: f.name,
+            path: '',
+            url: URL.createObjectURL(f)
+          }));
+          finish(list);
+        };
+        inp.addEventListener('cancel', onCancel, { once: true });
+        inp.click();
+      });
+    },
+
+    async registerAudioPaths(paths) {
+      if (!hasTauri || !paths || !paths.length) return {};
+      try { return await invoke('register_audio_paths', { paths }); } catch { return {}; }
     },
 
     async sendPcmChunk(int16Buffer) {
@@ -106,8 +141,9 @@
       async syncState(snapshot) {
         if (hasTauri) {
           try { await invoke('sync_deck_state', { snapshot }); } catch {}
+        } else if (bc) {
+          bc.postMessage({ type: 'state', payload: snapshot });
         }
-        if (bc) bc.postMessage({ type: 'state', payload: snapshot });
       },
       async getState() {
         if (hasTauri) {
@@ -118,16 +154,20 @@
       async sendAction(action) {
         if (hasTauri) {
           try { await invoke('deck_action', { action }); } catch {}
+        } else if (bc) {
+          bc.postMessage({ type: 'action', payload: action });
         }
-        if (bc) bc.postMessage({ type: 'action', payload: action });
       },
       onState(cb) {
         if (listen) listen('deck:state', (e) => cb(e.payload));
-        if (bc) bc.addEventListener('message', (e) => { if (e.data?.type === 'state') cb(e.data.payload); });
+        else if (bc) bc.addEventListener('message', (e) => { if (e.data?.type === 'state') cb(e.data.payload); });
       },
       onAction(cb) {
         if (listen) listen('deck:action', (e) => cb(e.payload));
-        if (bc) bc.addEventListener('message', (e) => { if (e.data?.type === 'action') cb(e.data.payload); });
+        else if (bc) bc.addEventListener('message', (e) => { if (e.data?.type === 'action') cb(e.data.payload); });
+      },
+      onClosed(cb) {
+        if (listen) listen('deck:closed', () => cb());
       }
     },
 
@@ -144,9 +184,9 @@
 
     async registerHotkeys(map) {
       if (hasTauri) {
-        try { return await invoke('register_hotkeys', { map }); } catch { return []; }
+        try { return await invoke('register_hotkeys', { map }); } catch { return { registered: [], failed: [] }; }
       }
-      return [];
+      return { registered: [], failed: [] };
     },
 
     onHotkey(cb) {

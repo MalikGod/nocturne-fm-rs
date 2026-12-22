@@ -1,8 +1,8 @@
 [package]
 name = "nocturne-fm-rs"
-version = "2.0.0"
-description = "Nocturne FM — V5 Sound Studio & Grimoire (Rust / Tauri v2)"
-authors = ["Nocturne FM"]
+version = "2.2.0"
+description = "Nocturne - TTRPG Solutions (Rust / Tauri v2)"
+authors = ["Nocturne - TTRPG Solutions"]
 edition = "2021"
 
 [lib]

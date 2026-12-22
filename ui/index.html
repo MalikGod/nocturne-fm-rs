@@ -4,19 +4,19 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <link rel="icon" type="image/png" href="assets/icon.png" />
-<title>Nocturne FM — V5 Sound Studio (Rust)</title>
+<title>Nocturne - TTRPG Solutions</title>
 <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
 
 <header class="topbar">
   <div class="brand">
-    <img src="assets/icon.png" alt="Nocturne FM" class="brand-emblem" />
+    <img src="assets/icon.png" alt="Nocturne - TTRPG Solutions" class="brand-emblem" />
     <div class="brand-copy">
-      <span class="brand-name">NOCTURNE FM</span>
-      <span class="brand-sub" id="runtimeBadge">V5 STUDIO · RUST</span>
+      <span class="brand-name">NOCTURNE</span>
+      <span class="brand-sub" id="runtimeBadge">TTRPG SOLUTIONS</span>
     </div>
-    <button type="button" class="viz-box" id="btnToggleViz" title="Alternar Visualizador: Onda / Espectro (Flatline no Corte Eerie)">
+    <button type="button" class="viz-box" id="btnToggleViz" title="Alternar Visualizador: Onda / Espectro">
       <canvas id="vizCanvas" width="148" height="26"></canvas>
       <span class="viz-tag" id="vizModeTag">WAVE</span>
     </button>
@@ -24,36 +24,18 @@
 
   <button type="button" class="cmd-trigger" id="btnOpenCmd" title="Paleta de Comando Rápido [Ctrl+K]">
     <svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7.5"/><line x1="20" y1="20" x2="16.5" y2="16.5"/></svg>
-    <span>Buscar cena, pad, regra ou ação…</span>
+    <span>Buscar preset, pad, ferramenta V5 ou ação…</span>
     <span class="kbd">Ctrl+K</span>
   </button>
 
   <div class="top-controls">
-    <button type="button" class="pill-btn" id="btnDuck" title="Abaixar trilhas e ambiência (-12 dB) [Ctrl+Alt+D]">
+    <button type="button" class="pill-btn" id="btnDuck" title="Abaixar trilhas e ambiência (-12 dB) [Ctrl+Shift+D]">
       <svg class="ico" viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg>
       <span>Duck</span>
     </button>
-    <button type="button" class="pill-btn" id="btnEerie" title="Corte seco dramático de 40s [Ctrl+Alt+E]">
-      <svg class="ico" viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="2.5"/></svg>
-      <span>Eerie</span>
-      <span class="pill-mono" id="eerieBadge">40s</span>
-    </button>
-    <div class="hunger-pill" title="Fome Acusmática (0–5) [Ctrl+Alt+H]">
-      <svg class="ico ico-blood" viewBox="0 0 24 24"><path d="M12 2.5C12 2.5 5.5 10 5.5 14.5a6.5 6.5 0 0 0 13 0C18.5 10 12 2.5 12 2.5z"/></svg>
-      <button type="button" class="h-pip on" data-h-top="0">0</button>
-      <button type="button" class="h-pip" data-h-top="1">1</button>
-      <button type="button" class="h-pip" data-h-top="2">2</button>
-      <button type="button" class="h-pip" data-h-top="3">3</button>
-      <button type="button" class="h-pip" data-h-top="4">4</button>
-      <button type="button" class="h-pip" data-h-top="5">5</button>
-    </div>
-    <button type="button" class="pill-btn" id="btnMiniDeck" title="Mini-Deck 4×4 flutuante [Ctrl+Alt+M]">
+    <button type="button" class="pill-btn" id="btnMiniDeck" title="Mini-Deck 4×4 flutuante [Ctrl+Shift+M]">
       <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/></svg>
       <span>Deck</span>
-    </button>
-    <button type="button" class="pill-btn" id="btnCompact" title="Modo Compacto meia-tela (para dividir monitor com Alchemy VTT) [Alt+C]">
-      <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="12" y1="4" x2="12" y2="20"/></svg>
-      <span class="hide-compact">Meia-Tela</span>
     </button>
     <button type="button" class="pill-btn active-mon" id="btnMonitor" title="Monitorar áudio no fone local">
       <svg class="ico" viewBox="0 0 24 24"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
@@ -68,12 +50,12 @@
 <div class="shell">
   <nav class="rail" aria-label="Estúdio e Grimório">
     <div class="rail-group">
-      <span class="rail-label">AUDIO</span>
-      <button type="button" class="nav-btn active" data-tab="studio" title="Estúdio Bento DAW (Estados, Mixer & Pads) [Alt+0]">
+      <span class="rail-label">ÁUDIO</span>
+      <button type="button" class="nav-btn active" data-tab="studio" title="Estúdio Bento DAW (Presets, Mixer &amp; Pads) [Alt+0]">
         <svg class="nav-svg" viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1.5" y1="14" x2="6.5" y2="14"/><line x1="9.5" y1="8" x2="14.5" y2="8"/><line x1="17.5" y1="16" x2="22.5" y2="16"/></svg>
         <span>Estúdio</span>
       </button>
-      <button type="button" class="nav-btn" data-tab="trilhas" title="Trilhas & Playlists com Crossfade">
+      <button type="button" class="nav-btn" data-tab="trilhas" title="Trilhas &amp; Playlists com Crossfade">
         <svg class="nav-svg" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
         <span>Trilhas</span>
       </button>
@@ -90,7 +72,7 @@
     <div class="rail-group">
       <div class="rail-sep"></div>
       <span class="rail-label">V5</span>
-      <button type="button" class="nav-btn" data-tab="escudo" title="Escudo Vivo V5 · Regras, Caçada, NPC & 11 Disciplinas [Alt+1]">
+      <button type="button" class="nav-btn" data-tab="escudo" title="Escudo Vivo V5 · Regras, Caçada, NPC &amp; 11 Disciplinas [Alt+1]">
         <svg class="nav-svg" viewBox="0 0 24 24"><path d="M12 2.5L4.5 6v5.5c0 5 3.3 8.8 7.5 10 4.2-1.2 7.5-5 7.5-10V6L12 2.5z"/><line x1="12" y1="7.5" x2="12" y2="16.5"/><line x1="8.5" y1="11.5" x2="15.5" y2="11.5"/></svg>
         <span>Escudo</span>
       </button>
@@ -110,102 +92,49 @@
   </nav>
 
   <main class="main-area" id="mainArea">
-    <!-- ABA 1: ESTÚDIO DAW BENTO -->
+    <!-- ABA 1: ESTÚDIO DAW BENTO (100% ÁUDIOS REAIS) -->
     <section class="tab-pane active" id="tab-studio">
       <div class="bento-top">
-        <!-- COLUNA ESQUERDA: ESTADOS EMOCIONAIS + ACUSMÁTICA -->
-        <div class="bento-col">
-          <div class="bento-card">
-            <div class="card-head">
-              <div class="card-title">
-                <svg class="ico ico-sodium" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3"/></svg>
-                <span>Estados Emocionais</span>
-                <span class="chip-meta">1 CLIQUE</span>
-              </div>
-              <button type="button" class="btn btn-sm" id="btnAddSnapshot">+ Novo</button>
+        <!-- COLUNA ESQUERDA: PRESETS DE SOM -->
+        <div class="bento-card preset-card-wrap">
+          <div class="card-head">
+            <div class="card-title">
+              <svg class="ico ico-sodium" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3"/></svg>
+              <span>Presets</span>
+              <span class="chip-meta">MIX + YOUTUBE · 1 CLIQUE</span>
             </div>
-            <div class="snap-grid" id="snapGrid"></div>
+            <button type="button" class="btn btn-sm btn-primary" id="btnAddPreset">+ Novo Preset</button>
           </div>
-
-          <div class="bento-card acous-panel">
-            <div class="acous-block">
-              <div class="card-head tight">
-                <div class="card-title">
-                  <svg class="ico ico-blood" viewBox="0 0 24 24"><path d="M12 2.5C12 2.5 5.5 10 5.5 14.5a6.5 6.5 0 0 0 13 0C18.5 10 12 2.5 12 2.5z"/></svg>
-                  <span>Fome Acusmática</span>
-                </div>
-                <div class="seg" id="hungerModeSeg">
-                  <button type="button" class="active" data-hm="dsp">DSP</button>
-                  <button type="button" data-hm="upload">Upload</button>
-                  <button type="button" data-hm="both">Ambos</button>
-                </div>
-              </div>
-              <div class="hunger-steps" id="hungerBarBtns"></div>
-              <div class="upload-row">
-                <button type="button" class="upload-pill" id="btnUploadHunger">
-                  <svg class="ico" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-                  <span id="hungerFileLbl">Subir pulso de Fome (opcional)</span>
-                </button>
-                <button type="button" class="icon-btn" id="btnClearHunger" title="Remover áudio próprio">×</button>
-              </div>
-            </div>
-
-            <div class="acous-divider"></div>
-
-            <div class="acous-block">
-              <div class="card-head tight">
-                <div class="card-title">
-                  <svg class="ico ico-sodium" viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="2.5"/></svg>
-                  <span>Corte Eerie (40s)</span>
-                </div>
-                <div class="seg" id="eerieModeSeg">
-                  <button type="button" data-em="silence">Silêncio</button>
-                  <button type="button" class="active" data-em="procedural">Acusmática</button>
-                  <button type="button" data-em="upload">Upload</button>
-                </div>
-              </div>
-              <div class="upload-row">
-                <button type="button" class="btn btn-primary" id="btnEerieCard">
-                  <svg class="ico" viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="2.5"/></svg>
-                  <span>Cortar Agora</span>
-                </button>
-                <button type="button" class="upload-pill" id="btnUploadEerie">
-                  <svg class="ico" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-                  <span id="eerieFileLbl">Subir áudio Eerie</span>
-                </button>
-                <button type="button" class="icon-btn" id="btnClearEerie" title="Remover áudio próprio">×</button>
-              </div>
-              <div class="eerie-track"><div class="eerie-fill" id="eerieProgFill"></div></div>
-            </div>
-          </div>
+          <div class="snap-grid" id="presetGrid"></div>
         </div>
 
-        <!-- COLUNA DIREITA: MIXER VERTICAL DE AMBIÊNCIAS (DAW CONSOLE) -->
+        <!-- COLUNA DIREITA: MIXER VERTICAL DE AMBIÊNCIAS -->
         <div class="bento-card mixer-card">
           <div class="card-head">
             <div class="card-title">
               <svg class="ico ico-moss" viewBox="0 0 24 24"><path d="M3 10h13a3 3 0 1 0-3-3"/><path d="M3 15h16a2.5 2.5 0 1 1-2.5 2.5"/><path d="M3 19.5h8"/></svg>
               <span>Mixer de Ambiências</span>
-              <span class="chip-meta">CAMADAS</span>
+              <span class="chip-meta">SEUS ARQUIVOS EM LOOP</span>
             </div>
-            <button type="button" class="btn btn-sm btn-primary" id="btnUploadAmb">+ Subir Loop</button>
+            <button type="button" class="btn btn-sm btn-primary" id="btnUploadAmb">+ Adicionar Som</button>
           </div>
           <div class="mixer-strips" id="ambMixer"></div>
         </div>
       </div>
 
-      <!-- LINHA INFERIOR: PAD BANK MPC / OP-1 -->
+      <!-- LINHA INFERIOR: SOUNDBOARD (PAD BANK) -->
       <div class="bento-card">
         <div class="card-head">
           <div class="card-title">
             <svg class="ico ico-blood" viewBox="0 0 24 24"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/></svg>
-            <span>Pad Bank · Soundboard</span>
-            <span class="chip-meta">MPC / OP-1 · CLIQUE NO ATALHO P/ EDITAR</span>
+            <span>Soundboard</span>
+            <span class="chip-meta">SEUS EFEITOS · ATALHOS CTRL+SHIFT</span>
           </div>
           <div class="head-actions">
             <span class="ctrl-lbl">SFX</span>
             <input type="range" id="rngSfxMaster" min="0" max="1" step="0.02" value="0.9" class="mini-range" />
-            <button type="button" class="btn btn-sm" id="btnAddPad">+ Novo Pad</button>
+            <button type="button" class="btn btn-sm" id="btnUploadPads">+ Subir Áudio(s)</button>
+            <button type="button" class="btn btn-sm btn-primary" id="btnAddPad">+ Novo Pad</button>
           </div>
         </div>
         <div class="pad-matrix" id="soundboardGrid"></div>
@@ -302,11 +231,11 @@
             <button type="button" class="btn btn-sm" id="btnImportBackup">Importar Backup (.json)</button>
           </div>
         </div>
-        <div class="muted-note">Salva Estados Emocionais, Pads, Atalhos, Favoritos do YouTube e preferências de Fome/Eerie. Fechar a janela no Windows 11 minimiza para a bandeja (System Tray) mantendo áudio e atalhos ativos.</div>
+        <div class="muted-note">Salva Presets, Ambiências, Soundboard, Atalhos e Favoritos do YouTube. No Windows 11, fechar a janela minimiza para a bandeja (System Tray) mantendo áudio e atalhos ativos.</div>
       </div>
     </section>
 
-    <!-- ABAS 5..8: FERRAMENTAS V5 INTEGRADA -->
+    <!-- ABAS 5..8: FERRAMENTAS V5 INTEGRADAS -->
     <section class="tab-pane tool-pane" id="tab-escudo">
       <div class="tool-strip">
         <div class="tool-strip-title">
@@ -319,7 +248,7 @@
           <button type="button" class="btn btn-sm btn-primary" data-popout="escudo">↗ Destacar</button>
         </div>
       </div>
-      <iframe class="tool-frame" data-src="tools/escudo-vivo-v5.html" title="FER-06 · Escudo Vivo V5"></iframe>
+      <iframe class="tool-frame" data-src="tools/escudo-vivo-v5.html" allow="clipboard-write; clipboard-read" title="FER-06 · Escudo Vivo V5"></iframe>
     </section>
 
     <section class="tab-pane tool-pane" id="tab-gatilhos">
@@ -334,7 +263,7 @@
           <button type="button" class="btn btn-sm btn-primary" data-popout="gatilhos">↗ Destacar</button>
         </div>
       </div>
-      <iframe class="tool-frame" data-src="tools/banco-micro-gatilhos-v5.html" title="FER-05 · Micro-Gatilhos V5"></iframe>
+      <iframe class="tool-frame" data-src="tools/banco-micro-gatilhos-v5.html" allow="clipboard-write; clipboard-read" title="FER-05 · Micro-Gatilhos V5"></iframe>
     </section>
 
     <section class="tab-pane tool-pane" id="tab-fabrica">
@@ -349,7 +278,7 @@
           <button type="button" class="btn btn-sm btn-primary" data-popout="fabrica">↗ Destacar</button>
         </div>
       </div>
-      <iframe class="tool-frame" data-src="tools/fabrica-artefatos-v5.html" title="FER-01 · Fábrica de Artefatos V5"></iframe>
+      <iframe class="tool-frame" data-src="tools/fabrica-artefatos-v5.html" allow="clipboard-write; clipboard-read" title="FER-01 · Fábrica de Artefatos V5"></iframe>
     </section>
 
     <section class="tab-pane tool-pane" id="tab-mapa">
@@ -364,7 +293,7 @@
           <button type="button" class="btn btn-sm btn-primary" data-popout="mapa">↗ Destacar</button>
         </div>
       </div>
-      <iframe class="tool-frame" data-src="tools/mapa-relacoes-v5.html" title="FER-02 · Mapa de Relações Sandbox V5"></iframe>
+      <iframe class="tool-frame" data-src="tools/mapa-relacoes-v5.html" allow="clipboard-write; clipboard-read" title="FER-02 · Mapa de Relações Sandbox V5"></iframe>
     </section>
   </main>
 </div>
@@ -392,19 +321,19 @@
   <div class="dock-right">
     <span class="ctrl-lbl">MASTER</span>
     <input type="range" id="rngMaster" min="0" max="1" step="0.02" value="0.85" class="mini-range" />
-    <button type="button" class="btn btn-sm panic-btn" id="btnPanicStop" title="Parar todo áudio [Ctrl+Alt+S]">
+    <button type="button" class="btn btn-sm panic-btn" id="btnPanicStop" title="Parar todo áudio [Ctrl+Shift+S]">
       <svg class="ico" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="1.5" fill="currentColor" stroke="none"/></svg>
       <span>Parar</span>
     </button>
   </div>
 </footer>
 
-<!-- COMMAND PALETTE (CTRL+K · RAYCAST / LINEAR STYLE) -->
+<!-- COMMAND PALETTE (CTRL+K) -->
 <div class="cmd-backdrop" id="cmdBackdrop" hidden>
   <div class="cmd-modal" role="dialog" aria-label="Paleta de Comandos Nocturne FM">
     <div class="cmd-head">
       <svg class="ico ico-blood" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7.5"/><line x1="20" y1="20" x2="16.5" y2="16.5"/></svg>
-      <input type="text" id="cmdInput" placeholder="Digite um pad, cena, ferramenta V5, Fome 0–5 ou ação…" autocomplete="off" />
+      <input type="text" id="cmdInput" placeholder="Digite um preset, pad, ambiência, ferramenta V5 ou ação…" autocomplete="off" />
       <span class="kbd">ESC</span>
     </div>
     <div class="cmd-list" id="cmdList"></div>
@@ -420,7 +349,7 @@
   <div class="wdf-grid" id="webDeckGrid"></div>
 </div>
 
-<!-- EDITOR INLINE (ESTADOS EMOCIONAIS & PADS) -->
+<!-- EDITOR INLINE (PRESETS, AMBIÊNCIAS & PADS) -->
 <div class="cmd-backdrop" id="editBackdrop" hidden>
   <div class="cmd-modal edit-modal" role="dialog" aria-label="Editor de Item Nocturne FM">
     <div class="cmd-head">

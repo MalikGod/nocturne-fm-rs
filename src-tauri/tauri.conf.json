@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Nocturne FM",
-  "version": "2.0.0",
+  "productName": "Nocturne - TTRPG Solutions",
+  "version": "2.2.0",
   "identifier": "com.nocturne.fm.v5",
   "build": {
     "frontendDist": "../ui"
@@ -11,7 +11,7 @@
     "windows": [
       {
         "label": "main",
-        "title": "Nocturne FM — V5 Sound Studio (Rust)",
+        "title": "Nocturne - TTRPG Solutions",
         "width": 1340,
         "height": 840,
         "minWidth": 1060,

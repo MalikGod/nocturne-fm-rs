@@ -41,10 +41,12 @@
   .ico-sm { width: 12px; height: 12px; }
 
   /* ===== TOPBAR ===== */
+  body { display: flex; flex-direction: column; height: 100vh; }
+  #graphSvg { touch-action: none; }
   .topbar {
-    height: 46px; padding: 0 12px;
+    min-height: 46px; padding: 6px 12px; flex-shrink: 0;
     background: var(--bg-panel); border-bottom: 1px solid var(--border-hair);
-    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
   }
   .brand { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
   .brand-mark { width: 8px; height: 8px; border-radius: 2px; background: var(--crimson); box-shadow: 0 0 0 2px rgba(158,42,51,0.3); }
@@ -64,7 +66,7 @@
   .mode-btn.active-narr { background: var(--crimson); color: #f6f2eb; }
   .mode-btn.active-play { background: #2c4a6b; color: #eef3f8; }
 
-  .actions-bar { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+  .actions-bar { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
   .btn {
     display: inline-flex; align-items: center; justify-content: center; gap: 5px;
     padding: 5px 9px; border-radius: var(--radius-sm);
@@ -80,7 +82,7 @@
   .btn.active-tool { background: var(--sodium-soft); border-color: var(--sodium); color: #efe3c8; }
 
   /* ===== WORKSPACE ===== */
-  .workspace { display: grid; grid-template-columns: 360px 1fr; height: calc(100vh - 46px); }
+  .workspace { display: grid; grid-template-columns: 360px 1fr; flex: 1; min-height: 0; }
   body.clean-mode .topbar, body.clean-mode .sidebar { display: none; }
   body.clean-mode .workspace { grid-template-columns: 1fr; height: 100vh; }
   .exit-clean { display: none; position: fixed; top: 12px; right: 14px; z-index: 40; }
@@ -670,6 +672,12 @@
       dragState.moved = true;
       renderGraph();
     }
+  });
+
+  svg.addEventListener('pointercancel', ev => {
+    if (!dragState) return;
+    dragState = null;
+    try { svg.releasePointerCapture(ev.pointerId); } catch (_) {}
   });
 
   svg.addEventListener('pointerup', ev => {
